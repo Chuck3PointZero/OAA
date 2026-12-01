@@ -9699,38 +9699,22 @@ function resolveChain(agentName, rootDir) {
 }
 function composeAuthority(chain) {
   const never = /* @__PURE__ */ new Set();
-  const decideSets = [];
+  const decides = /* @__PURE__ */ new Set();
   const escalates = /* @__PURE__ */ new Set();
   const owns = /* @__PURE__ */ new Set();
   const doesNotOwn = /* @__PURE__ */ new Set();
   const envVars = /* @__PURE__ */ new Set();
-  for (const tool of chain.tools) {
-    const auth = tool.frontmatter.authority;
-    if (auth?.never) auth.never.forEach((n) => never.add(n));
-    if (tool.frontmatter.env) envVars.add(tool.frontmatter.env);
-  }
-  for (const role of chain.roles) {
-    const auth = role.frontmatter.authority;
+  for (const node of [chain.agent, ...chain.roles, ...chain.skills, ...chain.tools]) {
+    const auth = node.frontmatter.authority;
     if (!auth) continue;
-    if (auth.never) auth.never.forEach((n) => {
-      never.add(n);
-      doesNotOwn.add(n);
-    });
-    if (auth.decides) decideSets.push(auth.decides);
-    if (auth.escalates) auth.escalates.forEach((e) => escalates.add(e));
-    if (auth.owns) auth.owns.forEach((o) => owns.add(o));
+    auth.never?.forEach((n) => never.add(n));
+    auth.decides?.forEach((d) => decides.add(d));
+    auth.escalates?.forEach((e) => escalates.add(e));
+    auth.owns?.forEach((o) => owns.add(o));
   }
-  for (const skill of chain.skills) {
-    const auth = skill.frontmatter.authority;
-    if (auth?.escalates) auth.escalates.forEach((e) => escalates.add(e));
-    if (auth?.never) auth.never.forEach((n) => never.add(n));
-  }
-  const decidesUnion = /* @__PURE__ */ new Set();
-  for (const set of decideSets) {
-    for (const item of set) decidesUnion.add(item);
-  }
-  const decidesResult = [...decidesUnion];
-  const finalDecides = decidesResult.filter((d) => !never.has(d));
+  for (const role of chain.roles) role.frontmatter.authority?.never?.forEach((n) => doesNotOwn.add(n));
+  for (const tool of chain.tools) if (tool.frontmatter.env) envVars.add(tool.frontmatter.env);
+  const finalDecides = [...decides].filter((d) => !never.has(d));
   const finalEscalates = [...escalates].filter((e) => !never.has(e));
   return {
     never: [...never],
@@ -10143,15 +10127,6 @@ function validateGraph(rootDir) {
           message: `Expected kind: role but got "${role.frontmatter.kind}"`
         });
       }
-    }
-    if (agent.frontmatter.authority?.decides?.length) {
-      findings.push({
-        severity: "warning",
-        check: "Authority",
-        file: af,
-        message: "Agent declares `decides` - authority should be declared at role level",
-        fix: "Move `decides` into the role's authority section"
-      });
     }
     const authority = composeAuthority(chain);
     for (const d of authority.decides) {

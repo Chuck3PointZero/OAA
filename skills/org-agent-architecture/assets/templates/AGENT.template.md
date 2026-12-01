@@ -8,9 +8,9 @@ fills:                               # agent-kind spelling of `requires`
   - ../../roles/{{role-name}}        # one line per role; the agent inherits their skills
 metadata:
   schedule: "{{cron-or-trigger}}"    # e.g., "0 8 * * *"; omit if event-driven
-# NO authority block. The agent inherits the union of its chain's grants,
-# bounded by every `never` declared anywhere in it.
-# Declaring authority here is almost always a mistake - it belongs on a role.
+# authority:                         # optional, only for this agent's own exceptions;
+#   never:                           # it inherits the union of its chain's authority,
+#     - {{action-this-agent-must-not-take}}   # and `never` anywhere in the chain wins
 ---
 
 # Agent: {{Agent Name}}

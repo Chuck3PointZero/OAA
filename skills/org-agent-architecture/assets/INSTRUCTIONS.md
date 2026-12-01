@@ -44,7 +44,7 @@ all cite it. A field not in it is a finding.
 | `models` | tool (`local`) | no | The data model names the tool works on. |
 | `metadata` | agent | no | `schedule` (a cron expression or trigger; omit if event-driven; **never** on a `human` agent) and, for `executor: remote`, a `remote` block. |
 | `watches` | role | no | Signals the role monitors. |
-| `authority` | role, skill, tool | see below | What each kind may put in it is below. **An agent declares none.** |
+| `authority` | all | no | `owns`, `decides`, `escalates` and `never`. Every kind may declare any of them. See below. |
 | `connector` | tool | yes | `api` (a direct HTTP call to an external service), `mcp` (a function exposed by an MCP server) or `local` (an operation on the organization's own systems, such as a database or the filesystem). |
 | `env` | tool | no | The primary credential's variable **name**, never its value. |
 | `auth` | tool (`api`) | no | `api-key`, `oauth` or `bearer`. |
@@ -52,9 +52,9 @@ all cite it. A field not in it is a finding.
 | `concept-map` | tool | no | The name of the ontology `map` block that translates this tool's vocabulary (set by the ontology skill). |
 | `provenance` | tool | for `api` and `mcp` | `source`, `status` (`first-party` or `third-party`), `vendored`, `pinned-in`, and an optional acknowledged `enforcement-gap`. |
 
-Authority by kind: a **role** has `owns`, `decides`, `escalates` and `never`; a **skill** has only
-`escalates`, and only when the procedure adds its own trigger; a **tool** has only `never`. Place each
-constraint at the one layer that owns it, as `references/authority-model.md` explains (Placement
+Authority by kind: **every node**, agents included, may declare `owns`, `decides`, `escalates` and
+`never`. Each composes by union down the chain, and `never` wins over the others. Place each
+constraint at the one node that owns it, as `references/authority-model.md` explains (Placement
 Discipline). Do not restate a constraint at a second layer "for safety".
 
 **Executor:** `llm` is run by a model from its compiled `AGENTS.md`. `remote` sends that same file to
@@ -72,9 +72,8 @@ Follow `prompts/create-node.prompt.md`. In five steps:
    optional field rather than leaving it empty.
 4. Wire `requires` as relative paths to nodes that already exist. Build bottom-up: tools, then
    skills, then roles, then agents.
-5. Before saving, confirm: `type` matches `kind`; no field is empty and no `{{` is left; an agent
-   has no authority; every `requires` path resolves and points down; no constraint is restated at a
-   second layer.
+5. Before saving, confirm: `type` matches `kind`; no field is empty and no `{{` is left; every
+   `requires` path resolves and points down; no constraint is restated at a second layer.
 
 Optional body sections (Memory, Decisions Log, or anything a template mentions) are examples of what
 prose might contain, not a checklist. A node with only frontmatter and a one-line mission is fully
@@ -102,7 +101,7 @@ To change one, change its source and regenerate. `README.md` and `CLAUDE.md` are
 
 | Kind | Owns the... | Never... |
 |---|---|---|
-| agent | schedule, model, memory | declares authority itself |
+| agent | schedule, model, memory, its own exceptions | restates what its roles already declare |
 | role | accountability: owns/decides/escalates | restates a tool's never in prose |
 | skill | procedure: workflow steps | contains organizational judgment (a role's line) |
 | tool | hard ceilings: never | is called directly by a role or agent (always through a skill) |

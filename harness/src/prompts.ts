@@ -248,16 +248,16 @@ function authorAuthorityPrompt(args: Record<string, string>): {
 
 OAA authority composition algebra:
 - **never** - hard prohibitions. Unions across all layers. Deny wins everywhere.
-- **decides** - autonomous actions. Unions across roles (autonomous if ANY declaring role permits it). An empty \`decides: []\` contributes nothing - it is a pure-watcher declaration, not a prohibition.
+- **decides** - autonomous actions. Unions across every node (autonomous if ANY node on the chain permits it). An empty \`decides: []\` contributes nothing - it is a pure-watcher declaration, not a prohibition.
 - **escalates** - actions requiring human approval. Unions across layers.
-- **owns** - declares domain ownership for this role.
+- **owns** - declares domain ownership.
 - Default for unlisted actions: **escalate**.
 
-Placement discipline:
+Every node kind may declare every field. Usual placement:
 - Hard limits -> **tool** \`never\` (e.g., \`delete-production-data\`, \`transfer-funds\`)
 - Decision rights -> **role** \`decides\`/\`escalates\`
 - Failure handling -> **skill** \`escalates\`
-- Agents declare nothing (authority flows up from roles)
+- One agent's exception -> **agent** (e.g., a \`never\` that keeps this agent off a feature its role grants)
 
 Questions to fill in the authority:
 1. What domain does ${nodeName} own? (-> \`owns\`)
@@ -345,7 +345,7 @@ The validator checks:
 
 **Node Identity** - every node has kind, name, description in frontmatter; kind matches file type
 **Edges** - all requires entries resolve to real nodes; no upward references (tool -> skill -> role -> agent only)
-**Authority** - no item appears in both decides and never; agents don't declare authority (belongs at role level)
+**Authority** - no item appears in both decides and never; any node may declare any authority field
 **Tool Wiring** - a TOOL.md is a declaration, not an implementation, for every tool type (mcp, api, local): type: "mcp" tools must have a real server/mcp.json or they can't be launched; ANY tool with authority.never rules must show a real enforcement anchor - server/proxy/ for mcp tools, or a non-empty scripts/ dir, or a resolvable provenance.vendored pointer for api/local tools - because a never rule with nothing enforcing it at call time is decorative; a declared provenance.vendored path must actually exist on disk regardless of type. See OAA/skills/org-agent-architecture/references/example-meta-ads.md for the convention this checks against.
 **Lockfile** - agents.lock exists and contains entries for all nodes in compiled chains
 

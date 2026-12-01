@@ -100,10 +100,10 @@ them.
 
 The following boundaries apply to this agent:
 
-**Owns:** <union of every role's authority.owns>
-**May decide autonomously:** <union of every role's authority.decides>
-**Must escalate:** <union of every role's and skill's authority.escalates>
-**Never:** <union of every tool's, skill's and role's authority.never>
+**Owns:** <union of every node's authority.owns>
+**May decide autonomously:** <union of every node's authority.decides, minus never>
+**Must escalate:** <union of every node's authority.escalates, minus never>
+**Never:** <union of every node's authority.never>
 
 _Unlisted actions default to escalate. `never` overrides all other grants._
 

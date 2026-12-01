@@ -215,47 +215,27 @@ export function resolveChain(
 
 export function composeAuthority(chain: ResolvedChain): ComposedAuthority {
   const never = new Set<string>();
-  const decideSets: string[][] = [];
+  const decides = new Set<string>();
   const escalates = new Set<string>();
   const owns = new Set<string>();
   const doesNotOwn = new Set<string>();
   const envVars = new Set<string>();
 
-  // Tools contribute never constraints
-  for (const tool of chain.tools) {
-    const auth = tool.frontmatter.authority;
-    if (auth?.never) auth.never.forEach((n) => never.add(n));
-    if (tool.frontmatter.env) envVars.add(tool.frontmatter.env);
-  }
-
-  // Roles contribute decides (union), escalates (union), owns, never
-  for (const role of chain.roles) {
-    const auth = role.frontmatter.authority;
+  // Every node kind may declare every authority field. Each field is the union across the chain.
+  for (const node of [chain.agent, ...chain.roles, ...chain.skills, ...chain.tools]) {
+    const auth = node.frontmatter.authority;
     if (!auth) continue;
-    if (auth.never) auth.never.forEach((n) => { never.add(n); doesNotOwn.add(n); });
-    if (auth.decides) decideSets.push(auth.decides);
-    if (auth.escalates) auth.escalates.forEach((e) => escalates.add(e));
-    if (auth.owns) auth.owns.forEach((o) => owns.add(o));
+    auth.never?.forEach((n) => never.add(n));
+    auth.decides?.forEach((d) => decides.add(d));
+    auth.escalates?.forEach((e) => escalates.add(e));
+    auth.owns?.forEach((o) => owns.add(o));
   }
+  for (const role of chain.roles) role.frontmatter.authority?.never?.forEach((n) => doesNotOwn.add(n));
+  for (const tool of chain.tools) if (tool.frontmatter.env) envVars.add(tool.frontmatter.env);
 
-  // Skills contribute escalates
-  for (const skill of chain.skills) {
-    const auth = skill.frontmatter.authority;
-    if (auth?.escalates) auth.escalates.forEach((e) => escalates.add(e));
-    if (auth?.never) auth.never.forEach((n) => never.add(n));
-  }
-
-  // Union of decides: grants accumulate. An agent filling several roles holds the
-  // sum of their grants, and an empty `decides: []` contributes nothing rather than
-  // zeroing its siblings. Narrowing is `never`'s job - applied below.
-  const decidesUnion = new Set<string>();
-  for (const set of decideSets) {
-    for (const item of set) decidesUnion.add(item);
-  }
-  const decidesResult = [...decidesUnion];
-
-  // never wins over decides
-  const finalDecides = decidesResult.filter((d) => !never.has(d));
+  // Grants accumulate: an empty `decides: []` contributes nothing rather than zeroing its siblings.
+  // Narrowing is `never`'s job, at any node - applied here.
+  const finalDecides = [...decides].filter((d) => !never.has(d));
   const finalEscalates = [...escalates].filter((e) => !never.has(e));
 
   return {
@@ -875,18 +855,6 @@ export function validateGraph(rootDir: string): ValidationResult {
           message: `Expected kind: role but got "${role.frontmatter.kind}"`,
         });
       }
-    }
-
-    // Check authority placement - agents should not declare decides/escalates
-    if (agent.frontmatter.authority?.decides?.length) {
-      findings.push({
-        severity: "warning",
-        check: "Authority",
-        file: af,
-        message:
-          "Agent declares `decides` - authority should be declared at role level",
-        fix: "Move `decides` into the role's authority section",
-      });
     }
 
     // Check authority composition for conflicts

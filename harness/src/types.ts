@@ -73,10 +73,10 @@ export interface ResolvedChain {
 }
 
 export interface ComposedAuthority {
-  never: string[];       // union of all tool/role never fields
-  decides: string[];     // union of all role decides fields
-  escalates: string[];   // union of all role/skill escalates fields
-  owns: string[];        // union of all role owns fields
+  never: string[];       // union of never across every node in the chain
+  decides: string[];     // union of decides across every node, minus never
+  escalates: string[];   // union of escalates across every node, minus never
+  owns: string[];        // union of owns across every node
   doesNotOwn: string[];  // role never fields (non-ownership boundaries)
   envVars: string[];     // all env variable names from tools
 }
