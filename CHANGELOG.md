@@ -4,6 +4,10 @@ All notable changes to OAA are documented here. Entries before 0.8.0 were writte
 
 ## Unreleased
 
+### Added
+
+- **`metadata` on every node kind**, with `metadata.collection`: one string naming the collection entry and version a node was deployed from. The compiler does not read it on roles, skills or tools.
+
 ### Changed
 
 - **Every node kind may declare every authority field.** `owns`, `decides`, `escalates` and `never` are now allowed on agents, roles, skills and tools, and `compile` unions each across the whole chain (`never` still wins). Before, `decides` and `owns` were read from roles only, a tool's `escalates` was ignored, and agent authority was ignored. The agent `decides` warning in the harness validator is removed. A skill or tool that already declared an ignored field now takes effect on the next compile.

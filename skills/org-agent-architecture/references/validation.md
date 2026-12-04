@@ -27,6 +27,7 @@ actually gives.
 
 - [ ] Every node directory contains exactly one typed root file (`AGENT.md` / `ROLE.md` / `SKILL.md` / `TOOL.md`) - **error** if zero or multiple.
 - [ ] Frontmatter `kind` matches the typed filename - **error**.
+- [ ] `metadata` on a role, skill or tool is allowed and is never a finding. `metadata.collection`, if present, is one string ending in `@<version>` - **warning**.
 - [ ] Frontmatter has `kind`, `name`, `description`; `name` matches the directory name (or filename stem for flat-file nodes) - **error**.
 - [ ] Directory nodes have a manifest (`<kind>.json`) whose `name`/`kind` match the frontmatter - **warning** if missing, **error** if contradictory.
 - [ ] No `{{placeholder}}` text remains anywhere - **error**.

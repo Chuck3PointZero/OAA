@@ -31,7 +31,8 @@ in place and ask the user to copy the folder first.
 
 2. **Flag, do not fix, fields that are not in the schema.** List each of these with its file and
    value, and leave it for the user: `manages` anywhere, and `auth` on a tool whose `connector` is not
-   `api`. `concept-map` on a tool is valid (the ontology skill sets it): leave it. Also list any `executor` value that is not `llm`, `remote`, `predicate`
+   `api`. `concept-map` on a tool is valid (the ontology skill sets it): leave it. `metadata`, including
+   `metadata.collection`, is valid on every kind: leave it. Also list any `executor` value that is not `llm`, `remote`, `predicate`
    or `human`.
 
 3. **The `.oaa/` toolkit.** Follow `bootstrap.prompt.md` step 3 to find the skill's `assets/` folder,

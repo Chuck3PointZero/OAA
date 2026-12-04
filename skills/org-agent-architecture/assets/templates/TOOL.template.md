@@ -9,6 +9,7 @@ layer: {{sqlalchemy | filesystem | internal-service}}   # connector: local only;
 concept-map: {{ontology-map-name}}   # optional: the ontology map block that translates this tool's vocabulary
 env: {{ENV_VAR_NAME}}                # the primary credential env var; name only, never the value
                                      # omit entirely if this tool needs no credentials
+# metadata: { collection: "{{repo}}/oaa-collections/contrib/tools/{{tool-name}}@{{version}}" }   # only on a node deployed from a collection
 provenance:                          # required for connector: api and connector: mcp
   source: {{upstream-url-or-internal}}
   status: {{first-party | third-party}}

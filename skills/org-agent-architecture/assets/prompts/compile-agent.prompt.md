@@ -119,6 +119,8 @@ _Unlisted actions default to escalate. `never` overrides all other grants._
   do not add `Hard Limits`, `Run Order`, `Escalation`, or `Does Not Own` sections - the anchor has
   none of these; the routing and limits already live in the dumped role and tool bodies.
 - `## Required Environment` is the de-duplicated union of every tool's `env`, names only.
+- `metadata` on a role, skill or tool is never read into `AGENTS.md` or `mcp-config.json`, and is not part
+  of the fact-retention check.
 - Everything else is a verbatim copy of a node body. If a fact is not in a source node, it does not
   go in the file.
 

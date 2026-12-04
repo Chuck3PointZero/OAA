@@ -42,7 +42,7 @@ all cite it. A field not in it is a finding.
 | `executor` | agent | no | `llm` (the default), `remote`, `predicate` or `human`. See below. |
 | `models` | agent | no | Capability hints about the target model. `tiny` triggers a compact rewrite. |
 | `models` | tool (`local`) | no | The data model names the tool works on. |
-| `metadata` | agent | no | `schedule` (a cron expression or trigger; omit if event-driven; **never** on a `human` agent) and, for `executor: remote`, a `remote` block. |
+| `metadata` | all | no | On an agent: `schedule` (a cron expression or trigger; omit if event-driven; **never** on a `human` agent) and, for `executor: remote`, a `remote` block. On any kind: `collection`, one string naming the collection entry and version the node was deployed from, for example `github.com/<owner>/<repo>/oaa-collections/contrib/tools/crm@1.0.0`. |
 | `watches` | role | no | Signals the role monitors. |
 | `authority` | all | no | `owns`, `decides`, `escalates` and `never`. Every kind may declare any of them. See below. |
 | `connector` | tool | yes | `api` (a direct HTTP call to an external service), `mcp` (a function exposed by an MCP server) or `local` (an operation on the organization's own systems, such as a database or the filesystem). |
