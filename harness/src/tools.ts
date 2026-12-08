@@ -118,7 +118,7 @@ export const toolDefinitions = [
   {
     name: "compile_agent",
     description:
-      "Walk the OAA chain for a named agent (AGENT.md -> ROLE(s) -> SKILL(s) -> TOOL(s)), compose authority, write AGENTS.md as a runtime instruction file, merge every required tool's server/mcp.json into one mcp-config.json, and update agents.lock. Required before running an agent.",
+      "Walk the OAA chain for a named agent (AGENT.md -> ROLE(s) -> SKILL(s) -> TOOL(s)), compose authority, write AGENTS.md as a runtime instruction file, merge every required tool's server/mcp.json into one mcp-config.json. Required before running an agent.",
     inputSchema: {
       type: "object" as const,
       properties: {
@@ -252,7 +252,6 @@ export async function handleTool(
           ``,
           `AGENTS.md written to: ${result.agentsPath}`,
           `mcp-config.json written to: ${result.mcpConfigPath}`,
-          `agents.lock updated: ${result.lockPath}`,
           ``,
           `Chain:`,
           `  Agent:  ${result.chain.agent.name}`,

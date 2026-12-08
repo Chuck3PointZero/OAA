@@ -1,6 +1,6 @@
 ---
 name: create-node
-oaa-version: 0.8.0
+oaa-version: 0.9.0
 job: "Create one correct OAA node (agent, role, skill or tool) from its template"
 inputs: ["what the user describes", "wrapper root"]
 reads: [".oaa/INSTRUCTIONS.md", ".oaa/templates/", "existing roles", "skills and tools"]
@@ -33,7 +33,7 @@ is created.
 
 5. **Copy the template** from `.oaa/templates/` (`AGENT.template.md`, `ROLE.template.md`,
    `SKILL.template.md` or `TOOL.template.md`). Never write frontmatter
-   from memory. For a directory node, also copy `manifest.json`.
+   from memory.
 
 6. **Fill the frontmatter first, the body second.** The frontmatter is the contract and the body is
    operating prose. `.oaa/INSTRUCTIONS.md`, "Fields by kind", says what each field is, which kinds may
@@ -56,8 +56,8 @@ is created.
    - every `requires` path resolves, and none points upward or sideways;
    - every `never` on a tool has something that enforces it at call time (see `references/validation.md`).
 
-9. **Do not add the node to `agents.lock` by hand.** The lock is generated. Run
-   `node .oaa/oaa.mjs compile <agent>` once an agent uses the node, and
+9. **Recompile the agents that use the node.** Run `node .oaa/oaa.mjs compile <agent>` once an
+   agent uses the node, and
    `node .oaa/oaa.mjs validate` to confirm the graph is still valid.
 
 ## Kind decision guide

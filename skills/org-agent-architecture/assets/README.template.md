@@ -19,11 +19,11 @@ Commands run from this folder.
 | Shrink an agent's prompt for a small model | `.oaa/prompts/compact-agent.prompt.md` (the compile prompt runs it for `models: [tiny]`) | |
 | Compile the company map | `.oaa/prompts/compile-company-map.prompt.md` | |
 | Validate the graph | `.oaa/prompts/validate.prompt.md` | `node .oaa/oaa.mjs validate` |
-| Check whether an agent is current | | `node .oaa/oaa.mjs validate` (no `Lockfile` finding for its chain, and its `AGENTS.md` exists) |
+| Check whether an agent is current | | `node .oaa/oaa.mjs validate` (no `Compiled` finding for it) |
 | Run a compiled agent | `.oaa/references/runner.md` if present, else hand its `AGENTS.md` to a model as its full instructions | |
 | Migrate an older company | `.oaa/prompts/migrate.prompt.md` | |
 
-`agents.lock`, every `AGENTS.md`, `COMPANY.md` and every `predicate-<name>.py` are generated. Never
+Every `AGENTS.md`, `COMPANY.md` and every `predicate-<name>.py` are generated. Never
 edit them by hand.
 
 ## Escalation

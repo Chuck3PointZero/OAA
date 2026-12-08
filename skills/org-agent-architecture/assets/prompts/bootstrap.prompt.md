@@ -1,10 +1,10 @@
 ---
 name: bootstrap
-oaa-version: 0.8.0
-job: "Set up an empty OAA company: the folder layout, the copied .oaa/ toolkit, the lock, the README router and the one-line CLAUDE.md"
+oaa-version: 0.9.0
+job: "Set up an empty OAA company: the folder layout, the copied .oaa/ toolkit, the README router and the one-line CLAUDE.md"
 inputs: ["target folder", "company name", "domain", "escalation sink", "wrapper folder name or none"]
 reads: ["the installed skill's assets/ folder", "assets/README.template.md"]
-writes: ["<wrapper>/agents/ roles/ skills/ tools/", "<wrapper>/agents.lock", "<wrapper>/.oaa/", "<wrapper>/README.md", "<wrapper>/CLAUDE.md"]
+writes: ["<wrapper>/agents/ roles/ skills/ tools/", "<wrapper>/.oaa/", "<wrapper>/README.md", "<wrapper>/CLAUDE.md"]
 never: ["overwrite an existing file", "write a starter role", "agent or any node with empty authority", "edit anything under .oaa/ after copying it"]
 ---
 
@@ -24,7 +24,7 @@ nothing more.
      agentic rules stay apart from it. Otherwise use the repository root.
 
 2. **Stop if anything exists.** If the wrapper already contains `agents/`, `roles/`, `skills/`,
-   `tools/`, `agents.lock`, `README.md`, `CLAUDE.md` or `.oaa/`, list what is there and stop. This
+   `tools/`, `README.md`, `CLAUDE.md` or `.oaa/`, list what is there and stop. This
    prompt only sets up an empty company. To bring an older company up to date, use
    `migrate.prompt.md`.
 
@@ -46,14 +46,13 @@ nothing more.
    |   |-- prompts/
    |   |-- references/
    |   `-- templates/
-   |-- agents.lock        {"lockfileVersion": 1, "nodes": {}}
    `-- agents/  roles/  skills/  tools/
    ```
 
    - Copy `INSTRUCTIONS.md`, `oaa.mjs`, `prompts/`, `references/` and `templates/` **byte for byte**. Do not
      reword, shorten or "tidy" them: they are the same files in every company, and a local edit
      is the drift this layout exists to prevent.
-   - `.oaa/VERSION` holds the OAA version, `0.8.0` (this prompt's `oaa-version`).
+   - `.oaa/VERSION` holds the OAA version, `0.9.0` (this prompt's `oaa-version`).
    - Make each of `agents/`, `roles/`, `skills/` and `tools/` empty.
 
 5. **Write `README.md`** from `README.template.md`. Fill `{{company-name}}`, `{{domain}}` and

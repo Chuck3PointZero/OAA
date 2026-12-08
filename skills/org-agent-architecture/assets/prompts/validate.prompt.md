@@ -1,6 +1,6 @@
 ---
 name: validate
-oaa-version: 0.8.0
+oaa-version: 0.9.0
 job: "Validate an OAA graph: run the utility's structural checks, then the judgement checks in references/validation.md, and report only findings that cite a rule"
 inputs: ["wrapper root", "optionally one node or one agent"]
 reads: ["every node under the wrapper", ".oaa/references/validation.md", ".oaa/references/authority-model.md", "the utility's validate output"]
@@ -17,7 +17,7 @@ report. It does not restate the checklist.
 
 1. **Run the utility first.** Run `node .oaa/oaa.mjs validate --json` from the wrapper root. It
    answers the checks it implements, and each finding names its check: `Node Identity`, `Edges`,
-   `Authority`, `Tool Wiring`, `Lockfile` and `Executor`. Take those findings as they are. Do not
+   `Authority`, `Tool Wiring`, `Compiled` and `Executor`. Take those findings as they are. Do not
    re-derive them, and do not drop one.
 
 2. **Run the rest of the checklist yourself.** Read `references/validation.md` from the top, and
@@ -52,5 +52,5 @@ report. It does not restate the checklist.
 
 - Report a finding without its rule.
 - Change a verdict the utility reached: you may add findings, and you may not remove one.
-- Treat a lock finding as a content error. It means a node changed since the last compile, so run
+- Treat a `Compiled` finding as a content error. It means a node changed since the last compile, so run
   `compile-agent.prompt.md` for the agents that use it.

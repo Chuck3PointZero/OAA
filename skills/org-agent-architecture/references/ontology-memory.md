@@ -54,7 +54,7 @@ The response includes the rows and the SQL that was executed - useful for explai
 
 - Derived concept rules (the `where:` clause) belong in the `.rel` source file, not in skill prose. Prose describes *procedure*; the ontology defines *what a concept is*.
 - Do not hardcode threshold values in role or skill files if those thresholds are already expressed in the `.rel` ontology. Reference the derived concept name instead (`UnderachievingCampaign`), and let `query_concept` apply the rule.
-- The `memory/` folder inside the agent directory holds the database path and any runtime scratchpad. It is excluded from `agents.lock` hashes (runtime state is not identity).
+- The `memory/` folder inside the agent directory holds the database path and any runtime scratchpad. It is runtime state, not part of any node.
 
 ### Compilation: memory schema section
 

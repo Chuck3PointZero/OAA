@@ -14,7 +14,6 @@ provenance:                          # required for connector: api and connector
   source: {{upstream-url-or-internal}}
   status: {{first-party | third-party}}
   vendored: server/vendor/{{package}}
-  pinned-in: agents.lock
 authority:
   never:
     - {{hard-ceiling-or-safety-rule}} # what this tool must never do, regardless of who calls it
@@ -41,6 +40,6 @@ resolves to. Omit entirely if nothing defers to this tool.}}
 
 ## server/ - the implementation
 
-- `server/mcp.json` (or client config) - transport configuration
+- `server/mcp.json` - how the server is started. Generated from the implementation; never written or edited by hand
 - `server/proxy/` - enforcement layer applying every `never`
-- `server/vendor/{{package}}/` - vendored upstream code, hash-pinned via agents.lock
+- `server/vendor/{{package}}/` - vendored upstream code

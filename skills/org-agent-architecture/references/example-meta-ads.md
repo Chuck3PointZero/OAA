@@ -12,11 +12,11 @@ roles/budget-steward                        owns: campaign-budgets, cpa-target
   requires -> skills/budget-pacing
 
 roles/creative-manager                      owns: ad-creatives, creative-rotation, audience-placements
-  requires -> skills/performance-audit       same node, deduplicated in the lock
+  requires -> skills/performance-audit       same node, read once
   requires -> skills/creative-rotation
 
 roles/account-sentinel                      owns: meta-ad-account-health; decides: []  <- pure watcher
-  requires -> skills/performance-audit       same node, deduplicated in the lock
+  requires -> skills/performance-audit       same node, read once
   requires -> skills/account-health-audit
 
 skills/performance-audit    allowed-tools -> tools/meta-ads
@@ -29,7 +29,7 @@ tools/meta-ads/TOOL.md      server/ -> Meta Marketing API
 
 Why three roles: the original single role mixed three accountabilities whose escalations different humans review - spending money, making creative, watching the account. `owns` lists are disjoint by construction. The watcher role's empty `decides` is intentional: watching the actors' domain is *someone's job*, and the conflict checker stops the actors from absorbing it.
 
-Why a shared skill: all three roles reason from the same metrics (rolling 3-day CPA, week-over-week CTR delta, frequency). `performance-audit` defines them once; all three roles require it directly; the resolver deduplicates it to one lockfile entry.
+Why a shared skill: all three roles reason from the same metrics (rolling 3-day CPA, week-over-week CTR delta, frequency). `performance-audit` defines them once; all three roles require it directly; the resolver reads it once.
 
 ## The Tool (named tool pattern)
 
@@ -37,7 +37,7 @@ Why a shared skill: all three roles reason from the same metrics (rolling 3-day 
 tools/meta-ads/
 |-- TOOL.md          <- provenance, all never rules consolidated
 `-- server/
-    |-- mcp.json     <- transport config (env var NAMES only)
+    |-- mcp.json     <- generated launch config (env var NAMES only)
     |-- proxy/       <- enforcement layer; applies every never
     `-- vendor/meta-ads-mcp/   <- vendored, hash-pinned
 ```
@@ -52,7 +52,6 @@ provenance:
   source: github.com/pipeboard-co/meta-ads-mcp
   status: third-party
   vendored: server/vendor/meta-ads-mcp
-  pinned-in: agents.lock
 authority:
   never:
     - daily-budget-over-200
@@ -79,25 +78,6 @@ When to use the connector/capability split instead: if `budget-pacing` had a `ne
 | Account policy flag | escalate | account-sentinel `escalates` |
 | Same call fails 3x | escalate | skill `escalates`, by union |
 | Duplicate campaign to new geography | escalate | listed nowhere -> default disposition; logged in `decisions/` |
-
-## Lockfile Shape (abbreviated)
-
-```json
-{
-  "ads-manager":          { "kind": "agent",  "requires": ["budget-steward", "creative-manager", "account-sentinel"] },
-  "budget-steward":       { "kind": "role",   "requires": ["performance-audit", "budget-pacing"] },
-  "creative-manager":     { "kind": "role",   "requires": ["performance-audit", "creative-rotation"] },
-  "account-sentinel":     { "kind": "role",   "requires": ["performance-audit", "account-health-audit"] },
-  "performance-audit":    { "kind": "skill",  "requires": ["meta-ads"],  "<- appears ONCE despite 3 parents": "" },
-  "budget-pacing":        { "kind": "skill",  "requires": ["meta-ads"] },
-  "creative-rotation":    { "kind": "skill",  "requires": ["meta-ads"] },
-  "account-health-audit": { "kind": "skill",  "requires": ["meta-ads"] },
-  "meta-ads":             { "kind": "tool",   "resolved": "file://./company/tools/meta-ads",
-                            "upstream": "https://github.com/pipeboard-co/meta-ads-mcp",
-                            "vendored": "file://./company/tools/meta-ads/server/vendor/meta-ads-mcp",
-                            "integrity": "sha256-... (covers TOOL.md + server/)" }
-}
-```
 
 ## Lessons to Generalize
 

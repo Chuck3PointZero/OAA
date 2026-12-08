@@ -37,7 +37,7 @@ metadata:
 Values are never in the file — only the env var names.
 
 ### `memory/` folder
-State that persists between activations. Excluded from `agents.lock` hashes (runtime state is not identity). The ontology database (`memory/ontology.db`) lives here when the SQLite store is used.
+State that persists between activations. It is runtime state, not part of the node. The ontology database (`memory/ontology.db`) lives here when the SQLite store is used.
 
 ### No `authority` block
 An absent or empty agent authority block is not an omission — it is the design. It means: *"exactly what my roles permit, bounded by what the tools forbid."* Decision rights belong to roles; hard limits belong to tools. The agent is replaceable precisely because it carries none of the policy itself.

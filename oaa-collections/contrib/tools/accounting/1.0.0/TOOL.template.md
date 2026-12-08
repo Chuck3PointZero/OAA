@@ -3,7 +3,6 @@ type: oaa/Tool
 kind: tool
 name: accounting
 description: "The accounts: sales and purchase invoices, payments, journal entries and the ledger."
-connector: mcp
 authority:
   never:
     - delete-any-posted-accounting-entry

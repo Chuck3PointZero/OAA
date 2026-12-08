@@ -34,7 +34,7 @@ authority:
 
 ## Speaker Notes
 
-- Because all four kinds share one schema, the parser, discovery walk, manifest format, and validator are written once and apply to everything.
+- Because all four kinds share one schema, the parser, discovery walk, and validator are written once and apply to everything.
 - A complex skill that grows sub-skills becomes an agent by editing one frontmatter field — they are the same type.
 - The typed filename IS the identity: `SKILL.md` means skill. No path prefix needed.
 - Two valid file forms: directory form (`SKILL.md` inside a named directory) and flat-file form (`name.skill.md`).

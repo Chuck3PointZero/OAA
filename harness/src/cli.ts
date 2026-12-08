@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // oaa: the command-line utility for the deterministic parts of OAA.
 //
-//   oaa compile <agent> [--root <dir>]    write the agent's AGENTS.md and mcp-config.json,
-//                                         update agents.lock, and print the resolved chain and
-//                                         composed authority as JSON.
-//   oaa validate [--root <dir>] [--json]  structural checks; every finding cites its check.
+//   oaa compile <agent> [--root <dir>]    write the agent's AGENTS.md and mcp-config.json, and print
+//                                         the resolved chain and composed authority as JSON.
+//   oaa validate [--root <dir>] [--json]  structural checks; every finding cites its check. An
+//                                         AGENTS.md that no longer matches its chain is reported.
 //
 // --root defaults to the current directory (the wrapper root that holds agents/, roles/,
-// skills/, tools/ and agents.lock).
+// skills/ and tools/).
 
 import { resolve, relative } from "path";
 import {
@@ -61,7 +61,6 @@ if (command === "compile") {
         missingMcpConfigs,
         agentsMd: rel(root, result.agentsPath),
         mcpConfigFile: rel(root, result.mcpConfigPath),
-        lock: rel(root, result.lockPath),
       },
       null,
       2

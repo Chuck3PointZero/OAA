@@ -20,7 +20,6 @@ export interface Provenance {
                             // connector: mcp, or a pointer to first-party backing
                             // code (e.g. the API endpoint files that actually
                             // enforce a never rule) for connector: api / local.
-  "pinned-in"?: string;     // e.g. "agents.lock"
   "enforcement-gap"?: EnforcementGap; // Acknowledged, justified absence of an
                             // enforcement anchor for this tool's
                             // authority.never rules. Documents the decision
@@ -79,20 +78,6 @@ export interface ComposedAuthority {
   owns: string[];        // union of owns across every node
   doesNotOwn: string[];  // role never fields (non-ownership boundaries)
   envVars: string[];     // all env variable names from tools
-}
-
-export interface LockfileEntry {
-  kind: NodeKind;
-  resolved: string;
-  integrity: string;
-  requires: string[];
-  upstream?: string;
-  vendored?: string;
-}
-
-export interface Lockfile {
-  lockfileVersion: number;
-  nodes: Record<string, LockfileEntry>;
 }
 
 export interface ValidationFinding {

@@ -17,7 +17,7 @@ ads-manager (agent)
         `-- performance-audit    -> meta-ads (shared)
 ```
 
-`performance-audit` is required by all three roles but appears exactly once in `agents.lock`. Deduplication is structural - by resolved path, not by name.
+`performance-audit` is required by all three roles but is resolved once. Deduplication is structural - by resolved path, not by name.
 
 Why three roles for one agent? Because the three accountabilities escalate to *different humans*: budget changes go to Finance, creative decisions go to the Creative team, account health alerts go to Ops. Splitting them into separate roles is what makes escalation routing precise.
 
@@ -40,7 +40,6 @@ Why three roles for one agent? Because the three accountabilities escalate to *d
 
 - `agents/ads-manager/AGENTS.md` - compiled agent chain with full authority (generated)
 - `agents/ads-manager/mcp-config.json` - merged tool server configuration (generated)
-- `agents.lock` - resolved path URIs + SHA-256 hash for every node in the chain
 - `ontology/ONTOLOGY.md` - compiled ontology reference (generated)
 
 Do not hand-edit generated files. Compiling overwrites them silently.

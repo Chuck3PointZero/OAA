@@ -72,7 +72,7 @@ for job in schedules.json where enabled:
 ### Failure modes a naive driver misses
 
 - **Schedule drift** - the compile step above turns `AGENT.md` into a runtime artifact; if the source is edited and not recompiled, the driver runs stale. Diff source vs. compiled at CI time.
-- **Stale compiled agent** - refuse to launch when the agent's chain hash in `agents.lock` doesn't match its source. The runner is the last gate against a stale prompt reaching the LLM.
+- **Stale compiled agent** - refuse to launch when `oaa.mjs validate` reports the agent's `AGENTS.md` out of date. The runner is the last gate against a stale prompt reaching the LLM.
 - **Global vs per-agent lock** - a single global lock serializes independent agents; a per-agent lock lets them run concurrently but prevents the same agent from double-firing.
 - **Silent failure** - signal failure in the driver's own exit code. A green Task Scheduler tick where every launch failed fools external monitors.
 - **No same-day retry** - a daily-cron agent that fails at 08:00 won't fire again until tomorrow unless the driver retries on transient failure within the polling interval.

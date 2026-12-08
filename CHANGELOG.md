@@ -4,8 +4,21 @@ All notable changes to OAA are documented here. Entries before 0.8.0 were writte
 
 ## Unreleased
 
+## 0.9.0 - 2026-12-08
+
+### BREAKING
+
+- **`compile` no longer writes `agents.lock`, and `validate` no longer reads a lock or node manifests.** It checks that each `AGENTS.md` matches its chain (the `Compiled` check). An existing company can delete its `agents.lock` and manifests, and should recompile each agent so that check passes.
+
+### Removed
+
+- **`agents.lock`.** Nothing at run time read it: a runner resolves an agent's tools by walking `AGENT.md` -> `ROLE.md` -> `SKILL.md`. `oaa.mjs compile` no longer writes it, `oaa.mjs validate` no longer checks it, and the `oaa://lock` resource, the lock types and the example lock files are gone. Its one job is now a `Compiled` check: `validate` compiles each agent's chain in memory and reports an `AGENTS.md` that no longer matches it (the `Generated:` line aside; `AGENTS.orig.md` for `models: [tiny]`), or an agent with no `AGENTS.md`. Rule 8, the skill, the prompts, the references, the templates and the introduction slides are updated; `migrate` lists an old lock as obsolete. A company can delete its `agents.lock`.
+- **Node manifests (`agent.json`, `role.json`, `skill.json`, `tool.json`).** Nothing read them: every tool reads the node's frontmatter, which already holds its kind, name and `requires`. `templates/manifest.json`, the `create-node` step that copied it and the validation item that checked it are gone. A company can delete its manifests.
+
 ### Added
 
+- **A tool's `server/mcp.json` is a generated file.** It is written when the tool's implementation is deployed, or by a code generator, and is never edited by hand.
+- **A generic tool in a collection omits `connector`.** The field says how a tool is reached, so the implementation states it and a deployed company tool carries it.
 - **`metadata` on every node kind**, with `metadata.collection`: one string naming the collection entry and version a node was deployed from. The compiler does not read it on roles, skills or tools.
 
 ### Changed

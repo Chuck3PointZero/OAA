@@ -3,7 +3,6 @@ type: oaa/Tool
 kind: tool
 name: crm
 description: "Customer relationship records: contacts, leads, customers and opportunities."
-connector: mcp
 authority:
   never:
     - merge-contact-or-customer-records

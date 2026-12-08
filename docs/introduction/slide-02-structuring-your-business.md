@@ -26,7 +26,7 @@ A new employee doesn't get handed a blank list of everything they could possibly
 | Skill | Skill node (`SKILL.md`) |
 | Tool / System | Tool node (`TOOL.md`) |
 | Job description | `authority` block |
-| Org chart | `agents.lock` |
+| Org chart | the `requires` edges from agents to roles |
 
 The hierarchy is the same. The composition rules are the same. OAA just writes it down in a way that the agent — and the compiler — can read.
 
@@ -46,4 +46,3 @@ OAA's default disposition is neither: **unlisted actions escalate**. Not forbidd
 
 - The business analogy is the entry point for non-technical stakeholders. Most people in the room have hired someone — they already understand that a job description isn't just a list of tasks, it's a boundary.
 - The escalation default is the key insight: classical allow/deny systems have two states. OAA has three — permitted, forbidden, and *escalate*. That third state is what makes the model work for real organizations.
-- `agents.lock` as org chart: when someone asks "who is responsible for campaign budgets?", `git log agents.lock` answers it with a timestamp.

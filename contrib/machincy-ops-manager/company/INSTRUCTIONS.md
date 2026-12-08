@@ -12,7 +12,6 @@ edit, or validate a node in this repository, read this file first.
 - Authority composes by union - `never`, `decides`, `escalates` all accumulate
   down the chain. Precedence: `never` > `escalates` > `decides`. Anything named
   nowhere defaults to escalate.
-- `agents.lock` pins every node by content hash. Generated, never hand-edited.
 
 ## Before You Write Anything
 

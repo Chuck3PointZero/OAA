@@ -1,6 +1,6 @@
 ---
 name: predicate-codegen
-oaa-version: 0.8.0
+oaa-version: 0.9.0
 job: "Compile an executor:predicate agent's AGENTS.md into predicate-<name>.py, a deterministic script that runs with no model"
 inputs: ["agent name", "wrapper root"]
 reads: ["agents/<name>/AGENTS.md", "each TOOL.md in the agent's chain", "each tool's server/ entry"]
@@ -23,8 +23,7 @@ open-ended judgement (interpreting text, weighing options, drafting prose), it d
 in a predicate agent. Stop and report that the node is mis-classified. Do not invent a heuristic.
 
 Recompile the script whenever the agent's chain changes, the same trigger as an `AGENTS.md`
-recompile. Like `AGENTS.md`, the script is generated and is **not** pinned in `agents.lock`: the
-lock pins the source nodes the script is compiled from.
+recompile. Like `AGENTS.md`, the script is generated.
 
 ## Hard constraints (a violation is a failed compile)
 
@@ -59,7 +58,7 @@ lock pins the source nodes the script is compiled from.
    same tick twice must change nothing the second time: never raise the same escalation twice for
    the same item.
 10. **Header.** Start the file with a comment that says it is generated from
-    `agents/<name>/AGENTS.md` by `predicate-codegen@0.8.0`, must not be edited by hand, and that
+    `agents/<name>/AGENTS.md` by `predicate-codegen@0.9.0`, must not be edited by hand, and that
     the fix for a wrong script is to change the skill and recompile.
 
 ## `<hints>`: contract phrase to code

@@ -51,7 +51,7 @@ The presentation moves through three acts:
 ---
 
 ### Slide 6 — Directory & Path Convention
-**Key message:** Paths organize the hierarchy; the typed filename declares the kind. `requires` fields use relative paths — those paths matter. The compiler walks them; the lockfile pins them.
+**Key message:** Paths organize the hierarchy; the typed filename declares the kind. `requires` fields use relative paths — those paths matter. The compiler walks them.
 **Notes file:** [slide-06-directory-convention.md](slide-06-directory-convention.md)
 
 ---
@@ -68,8 +68,8 @@ The presentation moves through three acts:
 
 ---
 
-### Slide 9 — Compilation: compile_agent, validate_graph, and agents.lock
-**Key message:** `compile_agent` walks the full chain, composes authority, writes `AGENTS.md` + `mcp-config.json`, updates `agents.lock`. `validate_graph` audits the whole graph. `agents.lock` pins every resolved node by path and hash — `git log agents.lock` is the org chart history. `run_agent` executes the compiled result.
+### Slide 9 — Compilation: compile_agent and validate_graph
+**Key message:** `compile_agent` walks the full chain, composes authority, writes `AGENTS.md` + `mcp-config.json`. `validate_graph` audits the whole graph, including whether each `AGENTS.md` is current. `run_agent` executes the compiled result.
 **Notes file:** [slide-09-compilation.md](slide-09-compilation.md)
 
 ---
@@ -105,5 +105,4 @@ The presentation moves through three acts:
 | NOUN / entity layer (Addendum A of proposal) | `docs/PROPOSALv2.md` |
 | Allow / Deny / Secret clearance model (Addendum B) | `docs/PROPOSALv2.md` |
 | Connector/capability split for multi-function MCP tools | `skills/org-agent-architecture/SKILL.md` |
-| v0.5.0 lockfile key format migration | `README.md` |
 | Team distribution via `extraKnownMarketplaces` | `README.md` |

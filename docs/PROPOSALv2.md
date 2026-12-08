@@ -170,6 +170,8 @@ Each node follows the same structural pattern:
 
 ### The Manifest
 
+> **Removed after OAA 0.8 (2026-12-08).** Nothing read the `<kind>.json` manifests: every tool reads a node's frontmatter, which already carries its kind, name and `requires`. This section is kept as the original proposal.
+
 A file at the root of any node directory declaring its canonical composition — regardless of how the files arrived. npm, pip, MCP installs, and human-written files can all land in the same directory; the manifest declares which of them constitute the node.
 
 ```json
@@ -197,6 +199,8 @@ The README has a second property: it is **excluded from node identity** (see The
 ---
 
 ## The Lockfile
+
+> **Removed after OAA 0.8 (2026-12-08).** Nothing at run time read the lock, so it was dropped. `oaa.mjs validate` now checks each `AGENTS.md` against what its chain compiles to. This section is kept as the original proposal.
 
 The repository root contains `agents.lock`, a generated file that pins every node in the resolved reference chain to an exact location and a content hash.
 

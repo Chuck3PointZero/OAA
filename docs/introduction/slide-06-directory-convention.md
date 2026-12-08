@@ -7,7 +7,7 @@
 
 ## Key Message
 
-The `agents/`, `roles/`, `skills/`, `tools/` directory structure is the OAA convention for organizing the node hierarchy. The typed filename (`ROLE.md`, `SKILL.md`, etc.) declares what a node is. The `requires` fields inside each node use **relative paths** to link to the next layer — and those paths matter. They are what the compiler walks and what the lockfile pins.
+The `agents/`, `roles/`, `skills/`, `tools/` directory structure is the OAA convention for organizing the node hierarchy. The typed filename (`ROLE.md`, `SKILL.md`, etc.) declares what a node is. The `requires` fields inside each node use **relative paths** to link to the next layer — and those paths matter. They are what the compiler walks.
 
 ---
 
@@ -16,7 +16,6 @@ The `agents/`, `roles/`, `skills/`, `tools/` directory structure is the OAA conv
 ```
 company/
 ├── CLAUDE.md                      ← OAA entry point (authored, hand-written once)
-├── agents.lock                    ← integrity pins (compiler output)
 ├── agents/
 │   └── ads-manager/
 │       └── AGENT.md
@@ -67,13 +66,11 @@ fills:
 
 - `requires` (and its alias `fills`) use relative paths to link one node to the next
 - The compiler resolves each path and walks the chain: AGENT → ROLE → SKILL → TOOL
-- The resolved absolute path becomes the key in `agents.lock`
 - Reorganizing a node's directory location means updating every `requires` that points to it
 
 ## Speaker Notes
 
-- The common mistake: assuming you can move nodes around freely because the filename declares the kind. You cannot — every `requires` that points to the moved node must also be updated. The lockfile will catch stale paths immediately.
+- The common mistake: assuming you can move nodes around freely because the filename declares the kind. You cannot — every `requires` that points to the moved node must also be updated. `oaa.mjs validate` catches a stale path immediately.
 - The `server/` folder inside a tool node is the only place where non-OAA code lives: MCP server code, vendored packages, `mcp.json`. The chain's final hop (TOOL → implementation) lands there.
 - `CLAUDE.md` at the company root is not a node — it is the OAA entry point for AI assistants working in this repository. It is the one file you write by hand that explains the whole convention.
-- `README.md` files are narrative only — not hashed, not compiled. Agents may regenerate them without changing any node's identity or the lockfile.
-- `agents.lock` keys look like `file://./agents/ads-manager/AGENT.md` — full resolved paths from the project root.
+- `README.md` files are narrative only — not hashed, not compiled. Agents may regenerate them without changing any node.

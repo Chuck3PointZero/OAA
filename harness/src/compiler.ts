@@ -1,6 +1,5 @@
 import { readFileSync, existsSync, writeFileSync, statSync } from "fs";
 import { join, dirname, resolve, relative, basename } from "path";
-import { createHash } from "crypto";
 import matter from "gray-matter";
 import { glob } from "glob";
 import type {
@@ -9,8 +8,6 @@ import type {
   ResolvedNode,
   ResolvedChain,
   ComposedAuthority,
-  Lockfile,
-  LockfileEntry,
   ValidationFinding,
   ValidationResult,
 } from "./types.js";
@@ -268,7 +265,7 @@ export function renderAgentsMd(
   lines.push(`<!-- GENERATED - do not hand-edit -->`);
   lines.push(`<!-- Source:    ${relative(rootDir, agent.path).replace(/\\/g, "/")} -->`);
   lines.push(`<!-- Generated: ${now} -->`);
-  lines.push(`<!-- compiled-with: compile-agent@0.8.0 -->`);
+  lines.push(`<!-- compiled-with: compile-agent@0.9.0 -->`);
   lines.push("");
 
   // Identity
@@ -435,97 +432,11 @@ export function buildMcpConfig(
 }
 
 // ---------------------------------------------------------------------------
-// agents.lock
-// ---------------------------------------------------------------------------
-
-// Hash rule (plan D1): one running SHA-256 over the node's root file, then the files under
-// references/, scripts/, assets/ and server/ in sorted order. Each sub-folder file contributes
-// its path RELATIVE to the node directory (forward slashes) and its bytes. A file with no NUL
-// byte is treated as text and has CRLF normalized to LF, so Windows and Unix checkouts agree.
-function hashBytes(buf: Buffer): Buffer {
-  if (buf.includes(0)) return buf;
-  return Buffer.from(buf.toString("utf-8").replace(/\r\n/g, "\n"), "utf-8");
-}
-
-function hashNode(filePath: string, dirPath: string): string {
-  const hash = createHash("sha256");
-
-  // Hash the typed root file
-  if (existsSync(filePath)) {
-    hash.update(hashBytes(readFileSync(filePath)));
-  }
-
-  // Hash sub-folders: references/, scripts/, assets/, server/
-  for (const sub of ["references", "scripts", "assets", "server"]) {
-    const subDir = join(dirPath, sub);
-    if (existsSync(subDir)) {
-      const files = glob.sync("**/*", { cwd: subDir, nodir: true, posix: true });
-      for (const f of files.sort()) {
-        hash.update(`${sub}/${f}`);
-        hash.update(hashBytes(readFileSync(join(subDir, f))));
-      }
-    }
-  }
-
-  return `sha256-${hash.digest("base64")}`;
-}
-
-export function buildLockfile(chain: ResolvedChain, rootDir: string): Lockfile {
-  const nodes: Record<string, LockfileEntry> = {};
-
-  const all = [chain.agent, ...chain.roles, ...chain.skills, ...chain.tools];
-
-  for (const node of all) {
-    const dirPath = statSync(node.path).isFile() ? dirname(node.path) : node.path;
-    const integrity = hashNode(node.path, dirPath);
-    const rel = `file://./${relative(rootDir, dirPath).replace(/\\/g, "/")}`;
-
-    const requires: string[] = (
-      node.frontmatter.requires ||
-      node.frontmatter.fills ||
-      node.frontmatter["allowed-tools"] ||
-      []
-    );
-
-    const entry: LockfileEntry = {
-      kind: node.kind,
-      resolved: rel,
-      integrity,
-      requires,
-    };
-
-    nodes[rel] = entry;
-  }
-
-  return { lockfileVersion: 1, nodes };
-}
-
-// ---------------------------------------------------------------------------
 // Public compile function
 // ---------------------------------------------------------------------------
 
-// Merge this agent's chain into agents.lock at rootDir, so sequential compiles accumulate
-// every agent's chain rather than each overwriting the previous. Returns the lock path.
-export function writeLock(chain: ResolvedChain, rootDir: string): string {
-  const lockPath = join(rootDir, "agents.lock");
-  let existingNodes: Record<string, LockfileEntry> = {};
-  if (existsSync(lockPath)) {
-    try {
-      const existing = JSON.parse(readFileSync(lockPath, "utf-8")) as Lockfile;
-      existingNodes = existing.nodes ?? {};
-    } catch {
-      // corrupt or empty lockfile: start fresh
-    }
-  }
-  const lockfile = buildLockfile(chain, rootDir);
-  lockfile.nodes = { ...existingNodes, ...lockfile.nodes };
-  writeFileSync(lockPath, JSON.stringify(lockfile, null, 2), "utf-8");
-  return lockPath;
-}
-
 export interface CompileResult {
   agentsPath: string;
-  lockPath: string;
   mcpConfigPath: string;
   missingMcpConfigs: string[];
   chain: ResolvedChain;
@@ -573,11 +484,8 @@ export function compileAgent(
   const mcpConfigPath = join(agentDir, "mcp-config.json");
   writeFileSync(mcpConfigPath, JSON.stringify(mcpConfig, null, 2), "utf-8");
 
-  const lockPath = writeLock(chain, rootDir);
-
   return {
     agentsPath,
-    lockPath,
     mcpConfigPath,
     missingMcpConfigs,
     chain,
@@ -882,59 +790,27 @@ export function validateGraph(rootDir: string): ValidationResult {
       });
     }
 
-    // Check lockfile exists
-    const lockPath = join(rootDir, "agents.lock");
-    if (!existsSync(lockPath)) {
-      findings.push({
-        severity: "warning",
-        check: "Lockfile",
-        file: rootDir,
-        message: "agents.lock not found: run `oaa compile <agent>` to generate it",
-      });
-    } else {
-      let lock: Lockfile;
-      try {
-        lock = JSON.parse(readFileSync(lockPath, "utf-8"));
-      } catch {
+    // The compiled AGENTS.md must match what the chain compiles to now (the Generated: line aside). For a
+    // models: [tiny] agent AGENTS.md is compacted afterwards, so AGENTS.orig.md is compared instead.
+    {
+      const agentDir = dirname(chain.agent.path);
+      const tiny = (chain.agent.frontmatter.models ?? []).includes("tiny");
+      const compiled = join(agentDir, tiny ? "AGENTS.orig.md" : "AGENTS.md");
+      const strip = (s: string) => s.replace(/\r\n/g, "\n").replace(/^<!-- Generated: .* -->$/m, "").trimEnd();
+      if (!existsSync(join(agentDir, "AGENTS.md"))) {
         findings.push({
           severity: "warning",
-          check: "Lockfile",
-          file: lockPath,
-          message: "agents.lock is corrupt or unparseable: run `oaa compile <agent>` to regenerate it.",
+          check: "Compiled",
+          file: af,
+          message: `Agent "${agent.name}" has no AGENTS.md: run "oaa compile ${agent.name}"`,
         });
-        continue;
-      }
-      if (!lock || typeof lock.nodes !== "object" || lock.nodes === null) {
+      } else if (existsSync(compiled) && strip(readFileSync(compiled, "utf-8")) !== strip(renderAgentsMd(chain, authority, rootDir))) {
         findings.push({
-          severity: "error",
-          check: "Lockfile",
-          file: lockPath,
-          message: "agents.lock is not in the lockfile format (expected {\"lockfileVersion\": 1, \"nodes\": {...}}): run `oaa compile <agent>` for each agent to regenerate it.",
+          severity: "warning",
+          check: "Compiled",
+          file: compiled,
+          message: `AGENTS.md is out of date for "${agent.name}": a node in its chain changed since it was compiled. Run "oaa compile ${agent.name}"`,
         });
-        continue;
-      }
-      for (const node of [chain.agent, ...chain.roles, ...chain.skills, ...chain.tools]) {
-        const nodeDir = statSync(node.path).isFile() ? dirname(node.path) : node.path;
-        const nodeRel = `file://./${relative(rootDir, nodeDir).replace(/\\/g, "/")}`;
-        const entry = lock.nodes[nodeRel];
-        if (!entry) {
-          findings.push({
-            severity: "warning",
-            check: "Lockfile",
-            file: lockPath,
-            message: `Node "${node.name}" is not in agents.lock: run "oaa compile <agent>" to refresh`,
-          });
-        } else {
-          const currentHash = hashNode(node.path, nodeDir);
-          if (currentHash !== entry.integrity) {
-            findings.push({
-              severity: "warning",
-              check: "Lockfile",
-              file: lockPath,
-              message: `Node "${node.name}" has changed since last compile: run "oaa compile <agent>" to refresh`,
-            });
-          }
-        }
       }
     }
   }

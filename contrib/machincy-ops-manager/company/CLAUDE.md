@@ -29,7 +29,7 @@ To regenerate `agents/orbit/AGENTS.md`:
 3. Walk the chain: `agents/orbit/AGENT.md` -> `roles/operations-manager/ROLE.md`
    -> five skills -> `tools/machincy-grokbot/TOOL.md`.
 4. Run validation; fix any errors before writing output.
-5. Write `agents/orbit/AGENTS.md` and update `agents.lock`.
+5. Write `agents/orbit/AGENTS.md`.
 
 To regenerate `COMPANY.md` (one level up, at the project root):
 
