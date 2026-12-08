@@ -2,6 +2,13 @@
 
 One line for each new entry version, with the reason.
 
+## 2026-12-08 (catalog)
+
+- Added the catalog: 20 roles, 67 skills and 17 tools, each `<KIND>.catalog.md`, converted from external sites, the starter kit and the canonical CTO catalog.
+- `tools/support-desk@1.0.0`: rewritten from the generic entry and the site entry; one `TOOL.catalog.md`.
+- Removed the placeholder tools with no implementation behind them: `accounting`, `crm`, `database`, `email`, `ledger`, `mailbox`, `notification`, `ontology`, `repository`, `shared-workspace`, `spend` and `team-memory`. Skills that required one keep the line, commented out.
+- Removed `runtime/authority_gate.py` and `runtime/mapping_proxy.py`: the catalog holds no code.
+
 ## 2026-12-08
 
 - `tools/notification@1.0.0`: reach the contacts an organization lets its agents reach.
