@@ -3526,7 +3526,6 @@ import { resolve as resolve2, relative as relative2 } from "path";
 var import_gray_matter = __toESM(require_gray_matter(), 1);
 import { readFileSync, existsSync, writeFileSync, statSync } from "fs";
 import { join, dirname, resolve, relative, basename } from "path";
-import { createHash } from "crypto";
 
 // node_modules/balanced-match/dist/esm/index.js
 var balanced = (a, b, str2) => {
@@ -9699,38 +9698,22 @@ function resolveChain(agentName, rootDir) {
 }
 function composeAuthority(chain) {
   const never = /* @__PURE__ */ new Set();
-  const decideSets = [];
+  const decides = /* @__PURE__ */ new Set();
   const escalates = /* @__PURE__ */ new Set();
   const owns = /* @__PURE__ */ new Set();
   const doesNotOwn = /* @__PURE__ */ new Set();
   const envVars = /* @__PURE__ */ new Set();
-  for (const tool of chain.tools) {
-    const auth = tool.frontmatter.authority;
-    if (auth?.never) auth.never.forEach((n) => never.add(n));
-    if (tool.frontmatter.env) envVars.add(tool.frontmatter.env);
-  }
-  for (const role of chain.roles) {
-    const auth = role.frontmatter.authority;
+  for (const node of [chain.agent, ...chain.roles, ...chain.skills, ...chain.tools]) {
+    const auth = node.frontmatter.authority;
     if (!auth) continue;
-    if (auth.never) auth.never.forEach((n) => {
-      never.add(n);
-      doesNotOwn.add(n);
-    });
-    if (auth.decides) decideSets.push(auth.decides);
-    if (auth.escalates) auth.escalates.forEach((e) => escalates.add(e));
-    if (auth.owns) auth.owns.forEach((o) => owns.add(o));
+    auth.never?.forEach((n) => never.add(n));
+    auth.decides?.forEach((d) => decides.add(d));
+    auth.escalates?.forEach((e) => escalates.add(e));
+    auth.owns?.forEach((o) => owns.add(o));
   }
-  for (const skill of chain.skills) {
-    const auth = skill.frontmatter.authority;
-    if (auth?.escalates) auth.escalates.forEach((e) => escalates.add(e));
-    if (auth?.never) auth.never.forEach((n) => never.add(n));
-  }
-  const decidesUnion = /* @__PURE__ */ new Set();
-  for (const set of decideSets) {
-    for (const item of set) decidesUnion.add(item);
-  }
-  const decidesResult = [...decidesUnion];
-  const finalDecides = decidesResult.filter((d) => !never.has(d));
+  for (const role of chain.roles) role.frontmatter.authority?.never?.forEach((n) => doesNotOwn.add(n));
+  for (const tool of chain.tools) if (tool.frontmatter.env) envVars.add(tool.frontmatter.env);
+  const finalDecides = [...decides].filter((d) => !never.has(d));
   const finalEscalates = [...escalates].filter((e) => !never.has(e));
   return {
     never: [...never],
@@ -9751,7 +9734,7 @@ function renderAgentsMd(chain, authority, rootDir) {
   lines.push(`<!-- GENERATED - do not hand-edit -->`);
   lines.push(`<!-- Source:    ${relative(rootDir, agent.path).replace(/\\/g, "/")} -->`);
   lines.push(`<!-- Generated: ${now} -->`);
-  lines.push(`<!-- compiled-with: compile-agent@0.8.0 -->`);
+  lines.push(`<!-- compiled-with: compile-agent@0.9.0 -->`);
   lines.push("");
   lines.push("## Identity");
   lines.push("");
@@ -9864,60 +9847,6 @@ function buildMcpConfig(chain, rootDir) {
   }
   return { config: { mcpServers }, missing };
 }
-function hashBytes(buf) {
-  if (buf.includes(0)) return buf;
-  return Buffer.from(buf.toString("utf-8").replace(/\r\n/g, "\n"), "utf-8");
-}
-function hashNode(filePath, dirPath) {
-  const hash = createHash("sha256");
-  if (existsSync(filePath)) {
-    hash.update(hashBytes(readFileSync(filePath)));
-  }
-  for (const sub of ["references", "scripts", "assets", "server"]) {
-    const subDir = join(dirPath, sub);
-    if (existsSync(subDir)) {
-      const files = glob.sync("**/*", { cwd: subDir, nodir: true, posix: true });
-      for (const f of files.sort()) {
-        hash.update(`${sub}/${f}`);
-        hash.update(hashBytes(readFileSync(join(subDir, f))));
-      }
-    }
-  }
-  return `sha256-${hash.digest("base64")}`;
-}
-function buildLockfile(chain, rootDir) {
-  const nodes = {};
-  const all = [chain.agent, ...chain.roles, ...chain.skills, ...chain.tools];
-  for (const node of all) {
-    const dirPath = statSync(node.path).isFile() ? dirname(node.path) : node.path;
-    const integrity = hashNode(node.path, dirPath);
-    const rel2 = `file://./${relative(rootDir, dirPath).replace(/\\/g, "/")}`;
-    const requires = node.frontmatter.requires || node.frontmatter.fills || node.frontmatter["allowed-tools"] || [];
-    const entry = {
-      kind: node.kind,
-      resolved: rel2,
-      integrity,
-      requires
-    };
-    nodes[rel2] = entry;
-  }
-  return { lockfileVersion: 1, nodes };
-}
-function writeLock(chain, rootDir) {
-  const lockPath = join(rootDir, "agents.lock");
-  let existingNodes = {};
-  if (existsSync(lockPath)) {
-    try {
-      const existing = JSON.parse(readFileSync(lockPath, "utf-8"));
-      existingNodes = existing.nodes ?? {};
-    } catch {
-    }
-  }
-  const lockfile = buildLockfile(chain, rootDir);
-  lockfile.nodes = { ...existingNodes, ...lockfile.nodes };
-  writeFileSync(lockPath, JSON.stringify(lockfile, null, 2), "utf-8");
-  return lockPath;
-}
 function compileAgent(agentName, rootDir) {
   const chain = resolveChain(agentName, rootDir);
   if (!chain) {
@@ -9943,10 +9872,8 @@ function compileAgent(agentName, rootDir) {
   );
   const mcpConfigPath = join(agentDir, "mcp-config.json");
   writeFileSync(mcpConfigPath, JSON.stringify(mcpConfig, null, 2), "utf-8");
-  const lockPath = writeLock(chain, rootDir);
   return {
     agentsPath,
-    lockPath,
     mcpConfigPath,
     missingMcpConfigs,
     chain,
@@ -10144,15 +10071,6 @@ function validateGraph(rootDir) {
         });
       }
     }
-    if (agent.frontmatter.authority?.decides?.length) {
-      findings.push({
-        severity: "warning",
-        check: "Authority",
-        file: af,
-        message: "Agent declares `decides` - authority should be declared at role level",
-        fix: "Move `decides` into the role's authority section"
-      });
-    }
     const authority = composeAuthority(chain);
     for (const d of authority.decides) {
       if (authority.never.includes(d)) {
@@ -10172,58 +10090,25 @@ function validateGraph(rootDir) {
         message: `Agent "${agent.name}" has no roles - consider adding at least one ROLE.md`
       });
     }
-    const lockPath = join(rootDir, "agents.lock");
-    if (!existsSync(lockPath)) {
-      findings.push({
-        severity: "warning",
-        check: "Lockfile",
-        file: rootDir,
-        message: "agents.lock not found: run `oaa compile <agent>` to generate it"
-      });
-    } else {
-      let lock;
-      try {
-        lock = JSON.parse(readFileSync(lockPath, "utf-8"));
-      } catch {
+    {
+      const agentDir = dirname(chain.agent.path);
+      const tiny = (chain.agent.frontmatter.models ?? []).includes("tiny");
+      const compiled = join(agentDir, tiny ? "AGENTS.orig.md" : "AGENTS.md");
+      const strip = (s) => s.replace(/\r\n/g, "\n").replace(/^<!-- Generated: .* -->$/m, "").trimEnd();
+      if (!existsSync(join(agentDir, "AGENTS.md"))) {
         findings.push({
           severity: "warning",
-          check: "Lockfile",
-          file: lockPath,
-          message: "agents.lock is corrupt or unparseable: run `oaa compile <agent>` to regenerate it."
+          check: "Compiled",
+          file: af,
+          message: `Agent "${agent.name}" has no AGENTS.md: run "oaa compile ${agent.name}"`
         });
-        continue;
-      }
-      if (!lock || typeof lock.nodes !== "object" || lock.nodes === null) {
+      } else if (existsSync(compiled) && strip(readFileSync(compiled, "utf-8")) !== strip(renderAgentsMd(chain, authority, rootDir))) {
         findings.push({
-          severity: "error",
-          check: "Lockfile",
-          file: lockPath,
-          message: 'agents.lock is not in the lockfile format (expected {"lockfileVersion": 1, "nodes": {...}}): run `oaa compile <agent>` for each agent to regenerate it.'
+          severity: "warning",
+          check: "Compiled",
+          file: compiled,
+          message: `AGENTS.md is out of date for "${agent.name}": a node in its chain changed since it was compiled. Run "oaa compile ${agent.name}"`
         });
-        continue;
-      }
-      for (const node of [chain.agent, ...chain.roles, ...chain.skills, ...chain.tools]) {
-        const nodeDir = statSync(node.path).isFile() ? dirname(node.path) : node.path;
-        const nodeRel = `file://./${relative(rootDir, nodeDir).replace(/\\/g, "/")}`;
-        const entry = lock.nodes[nodeRel];
-        if (!entry) {
-          findings.push({
-            severity: "warning",
-            check: "Lockfile",
-            file: lockPath,
-            message: `Node "${node.name}" is not in agents.lock: run "oaa compile <agent>" to refresh`
-          });
-        } else {
-          const currentHash = hashNode(node.path, nodeDir);
-          if (currentHash !== entry.integrity) {
-            findings.push({
-              severity: "warning",
-              check: "Lockfile",
-              file: lockPath,
-              message: `Node "${node.name}" has changed since last compile: run "oaa compile <agent>" to refresh`
-            });
-          }
-        }
       }
     }
   }
@@ -10270,8 +10155,7 @@ if (command === "compile") {
         mcpConfig,
         missingMcpConfigs,
         agentsMd: rel(root, result.agentsPath),
-        mcpConfigFile: rel(root, result.mcpConfigPath),
-        lock: rel(root, result.lockPath)
+        mcpConfigFile: rel(root, result.mcpConfigPath)
       },
       null,
       2

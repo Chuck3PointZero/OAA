@@ -1,6 +1,6 @@
 ---
 name: org-agent-architecture
-description: Scaffold, decompose, validate, and maintain organizational agent hierarchies under the AGENT -> ROLE -> SKILL -> TOOL convention (one primitive, four kinds, authority blocks, agents.lock). Use this skill whenever the user wants to create or edit an AGENT.md, ROLE.md, SKILL.md, TOOL.md; define what an agent owns, decides, escalates, or must never do; set up or reorganize a repository of agents, roles, skills, or tools; wrap an MCP server or API as a tool; split a role into sub-roles or extract a shared skill; review an agent architecture for ownership conflicts or authority gaps; or generate or update agents.lock entries - even if they don't name the convention explicitly and just say things like "give this agent a job description," "what is this agent allowed to do on its own," or "add a new tool for X."
+description: Scaffold, decompose, validate, and maintain organizational agent hierarchies under the AGENT -> ROLE -> SKILL -> TOOL convention (one primitive, four kinds, authority blocks). Use this skill whenever the user wants to create or edit an AGENT.md, ROLE.md, SKILL.md, TOOL.md; define what an agent owns, decides, escalates, or must never do; set up or reorganize a repository of agents, roles, skills, or tools; wrap an MCP server or API as a tool; split a role into sub-roles or extract a shared skill; review an agent architecture for ownership conflicts or authority gaps - even if they don't name the convention explicitly and just say things like "give this agent a job description," "what is this agent allowed to do on its own," or "add a new tool for X."
 allowed-tools: Read Write Edit Glob Grep
 ---
 
@@ -20,7 +20,7 @@ the OAA repository it lives in this skill's folder.
 |---|---|
 | `assets/INSTRUCTIONS.md` | The binding rules: the model, the fields by kind, the generated files. Read it before you touch any node. |
 | `assets/prompts/` | One prompt per job (the table below). `prompts/README.md` is the index. |
-| `assets/oaa.mjs` | The utility. `node oaa.mjs compile <agent>` resolves a chain and pins it in `agents.lock`; `node oaa.mjs validate` checks structure. It does the deterministic work, and never a model. |
+| `assets/oaa.mjs` | The utility. `node oaa.mjs compile <agent>` resolves a chain and writes its `AGENTS.md`; `node oaa.mjs validate` checks structure and reports an `AGENTS.md` that is out of date. It does the deterministic work, and never a model. |
 | `assets/templates/` | A template for each kind, and `examples/`, a small company that validates clean. |
 | `references/` | `authority-model.md`, `validation.md`, `executor.md`, `runner.md`, `ontology-memory.md`, `example-meta-ads.md`. Read when the job needs one. |
 
@@ -49,7 +49,7 @@ Split only when a trigger fires. Do not decompose speculatively.
 - **Extract a shared skill** when two roles would compute or define the same thing (a metric, a
   parsing rule). The definition then exists in exactly one place.
 - **A tool is one `TOOL.md`** per MCP server or API, holding its provenance, transport and every
-  `never`. Server code, vendored packages, a proxy and `mcp.json` go in the tool's `server/` folder.
+  `never`. Server code, vendored packages, a proxy and the generated `mcp.json` go in the tool's `server/` folder.
   Use the connector/capability split only when different functions on one server need different
   `never` rules that would wrongly constrain skills that never call them: one connector file for the
   transport-wide `never`, one capability file per function, and skills require the capability files.
@@ -87,7 +87,7 @@ across layers (an error). `references/authority-model.md` has the composition ru
 - MUST NOT treat `README.md` as the spec. It is narrative and is not hashed; the typed root file is the
   node.
 - MUST NOT leave a `{{placeholder}}` in a committed node.
-- MUST NOT hand-edit a generated file (`AGENTS.md`, `COMPANY.md`, `agents.lock`, `mcp-config.json`,
+- MUST NOT hand-edit a generated file (`AGENTS.md`, `COMPANY.md`, `mcp-config.json`, a tool's `server/mcp.json`,
   `predicate-<name>.py`). Edit the source node and recompile.
 - MUST NOT hand-author run order, memory schema tables or env-var tables in `AGENT.md`. They are
   generated, and a hand copy goes stale.

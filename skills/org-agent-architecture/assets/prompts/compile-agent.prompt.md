@@ -1,11 +1,11 @@
 ---
 name: compile-agent
-oaa-version: 0.8.0
-job: "Compile one agent's chain into AGENTS.md (and mcp-config.json, and a predicate script where needed); update agents.lock through the CLI"
+oaa-version: 0.9.0
+job: "Compile one agent's chain into AGENTS.md (and mcp-config.json, and a predicate script where needed)"
 inputs: ["agent name", "wrapper root"]
-reads: ["AGENT.md", "ROLE.md", "SKILL.md", "TOOL.md", "agents.lock", "oaa.mjs compile output"]
-writes: ["agents/<name>/AGENTS.md", "agents/<name>/AGENTS.orig.md (models: tiny)", "agents/<name>/mcp-config.json", "agents/<name>/predicate-<name>.py (executor: predicate)", "agents.lock (by the CLI only)"]
-never: ["compute a hash or hand-edit agents.lock", "invent a rule, tool, function, threshold or value not in a source node", "modify a source node", "reshape or re-compose node bodies", "write AGENTS.md for an INVALID graph"]
+reads: ["AGENT.md", "ROLE.md", "SKILL.md", "TOOL.md", "oaa.mjs compile output"]
+writes: ["agents/<name>/AGENTS.md", "agents/<name>/AGENTS.orig.md (models: tiny)", "agents/<name>/mcp-config.json", "agents/<name>/predicate-<name>.py (executor: predicate)"]
+never: ["invent a rule, tool, function, threshold or value not in a source node", "modify a source node", "reshape or re-compose node bodies", "write AGENTS.md for an INVALID graph"]
 ---
 
 # Compile an Agent
@@ -25,7 +25,7 @@ From the wrapper root:
 1. `node .oaa/oaa.mjs validate` - if the verdict is `INVALID`, stop and report every error. Write
    nothing for an invalid graph.
 2. `node .oaa/oaa.mjs compile <agent>` - this **writes `agents/<name>/AGENTS.md`**, writes
-   `agents/<name>/mcp-config.json`, and updates `agents.lock`. The file's shape is the utility's (the
+   `agents/<name>/mcp-config.json`. The file's shape is the utility's (the
    structure in "The file" below); you are not composing it.
 3. Then handle the executor extras (see "By executor").
 
@@ -33,10 +33,8 @@ That is the entire compile when the CLI runs. Do not hand-edit what it produced.
 
 ## If you cannot run the CLI
 
-Produce the identical file by **reading** the chain and assembling it yourself. One hard rule:
-**never compute a hash or write `agents.lock` by hand.** Leave `agents.lock` untouched, generate
-`AGENTS.md` and `mcp-config.json`, and say the lock is stale - a later `validate` will flag it, which
-is correct. A stale lock is fine; a fabricated hash is corruption.
+Produce the identical file by **reading** the chain and assembling it yourself. A later
+`node .oaa/oaa.mjs validate` compares it with what the chain compiles to and reports any difference.
 
 To assemble by reading:
 
@@ -57,7 +55,7 @@ them.
 <!-- GENERATED - do not hand-edit -->
 <!-- Source:    agents/<name>/AGENT.md -->
 <!-- Generated: <iso timestamp> -->
-<!-- compiled-with: compile-agent@0.8.0 -->
+<!-- compiled-with: compile-agent@0.9.0 -->
 
 ## Identity
 
@@ -100,10 +98,10 @@ them.
 
 The following boundaries apply to this agent:
 
-**Owns:** <union of every role's authority.owns>
-**May decide autonomously:** <union of every role's authority.decides>
-**Must escalate:** <union of every role's and skill's authority.escalates>
-**Never:** <union of every tool's, skill's and role's authority.never>
+**Owns:** <union of every node's authority.owns>
+**May decide autonomously:** <union of every node's authority.decides, minus never>
+**Must escalate:** <union of every node's authority.escalates, minus never>
+**Never:** <union of every node's authority.never>
 
 _Unlisted actions default to escalate. `never` overrides all other grants._
 
@@ -119,6 +117,8 @@ _Unlisted actions default to escalate. `never` overrides all other grants._
   do not add `Hard Limits`, `Run Order`, `Escalation`, or `Does Not Own` sections - the anchor has
   none of these; the routing and limits already live in the dumped role and tool bodies.
 - `## Required Environment` is the de-duplicated union of every tool's `env`, names only.
+- `metadata` on a role, skill or tool is never read into `AGENTS.md` or `mcp-config.json`, and is not part
+  of the fact-retention check.
 - Everything else is a verbatim copy of a node body. If a fact is not in a source node, it does not
   go in the file.
 
@@ -141,7 +141,6 @@ that fails this.
 
 ## Never
 
-- Compute a hash or edit `agents.lock` (run the CLI for that, or leave it stale).
 - Invent a rule, tool, function, threshold or value not in a source node.
 - Re-word or re-compose a node body - copy it verbatim.
 - Add sections the structure above does not list.

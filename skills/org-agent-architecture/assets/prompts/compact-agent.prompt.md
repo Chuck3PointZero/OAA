@@ -1,6 +1,6 @@
 ---
 name: compact-agent
-oaa-version: 0.8.0
+oaa-version: 0.9.0
 job: "Rewrite a narrative AGENTS.md as a short, blunt rule set for a small model (models: [tiny]), keeping every fact"
 inputs: ["agent name", "wrapper root"]
 reads: ["agents/<name>/AGENTS.orig.md"]

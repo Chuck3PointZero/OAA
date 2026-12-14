@@ -5,8 +5,8 @@ name: {{skill-name}}
 description: {{One sentence: the procedure. Written for catalog-level discovery (~100 tokens).}}
 allowed-tools:                       # skill-kind spelling of `requires` (agentskills.io compat)
   - ../../tools/{{tool-name}}        # the tool(s) this skill calls
-authority:                           # ONLY if this procedure adds its own constraint;
-  escalates:                         # otherwise omit the whole block
+authority:                           # ONLY what goes with this procedure (any of the four
+  escalates:                         # fields, e.g. decides); otherwise omit the whole block
     - {{procedure-specific-trigger}} # e.g., repeated-tool-failure
 ---
 

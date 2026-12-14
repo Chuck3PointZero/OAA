@@ -9,9 +9,9 @@ writing and the judgement.
 
 | Job | Prompt | Inputs | Output |
 |---|---|---|---|
-| Set up an empty company | `bootstrap.prompt.md` | folder, domain, escalation sink | the layout, `.oaa/`, `README.md`, `CLAUDE.md`, an empty `agents.lock` |
+| Set up an empty company | `bootstrap.prompt.md` | folder, domain, escalation sink | the layout, `.oaa/`, `README.md`, `CLAUDE.md` |
 | Create a node | `create-node.prompt.md` | what the user describes | one agent, role, skill or tool |
-| Compile an agent | `compile-agent.prompt.md` | agent name | `AGENTS.md`, `mcp-config.json`, the lock |
+| Compile an agent | `compile-agent.prompt.md` | agent name | `AGENTS.md`, `mcp-config.json` |
 | Compile a predicate agent's script | `predicate-codegen.prompt.md` | the agent's `AGENTS.md` | `predicate-<name>.py` |
 | Shrink an agent's prompt for a small model | `compact-agent.prompt.md` | `AGENTS.orig.md` | a compact `AGENTS.md` |
 | Compile the company map | `compile-company-map.prompt.md` | the graph and its gap findings | `COMPANY.md` |
@@ -24,7 +24,7 @@ Two jobs run other prompts for you: `compile-agent` runs `predicate-codegen` for
 ## The utility
 
 ```
-node .oaa/oaa.mjs compile <agent>     the resolved chain as JSON, and an updated agents.lock
+node .oaa/oaa.mjs compile <agent>     writes AGENTS.md and mcp-config.json; prints the resolved chain as JSON
 node .oaa/oaa.mjs validate [--json]   structural checks, each naming its check
 ```
 
@@ -33,4 +33,3 @@ node .oaa/oaa.mjs validate [--json]   structural checks, each naming its check
 - It reads and writes files only. It never calls a tool or runs an agent's workflow.
 - It never modifies a source node, except `create-node` (which writes one) and `migrate` (which
   changes the fields it lists).
-- It never computes or edits a hash. The utility owns `agents.lock`.

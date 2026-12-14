@@ -27,8 +27,8 @@ actually gives.
 
 - [ ] Every node directory contains exactly one typed root file (`AGENT.md` / `ROLE.md` / `SKILL.md` / `TOOL.md`) - **error** if zero or multiple.
 - [ ] Frontmatter `kind` matches the typed filename - **error**.
+- [ ] `metadata` on a role, skill or tool is allowed and is never a finding. `metadata.collection`, if present, is one string ending in `@<version>` - **warning**.
 - [ ] Frontmatter has `kind`, `name`, `description`; `name` matches the directory name (or filename stem for flat-file nodes) - **error**.
-- [ ] Directory nodes have a manifest (`<kind>.json`) whose `name`/`kind` match the frontmatter - **warning** if missing, **error** if contradictory.
 - [ ] No `{{placeholder}}` text remains anywhere - **error**.
 - [ ] No file relies on a path prefix or directory location for meaning - **warning**.
 - [ ] AGENT.md body prose does not hand-author content the compile-agent
@@ -78,13 +78,13 @@ that sequence does not cover:
 - [ ] Every `connector: mcp` or `connector: api` tool has provenance: `source`/`upstream`, and `status: third-party` where applicable - **warning**.
 - [ ] Third-party code is vendored under the tool's `server/` folder, not referenced loose - **warning**.
 - [ ] A declared `provenance.vendored` path actually exists on disk - **error** if it doesn't. A TOOL.md claiming a fact about its own state that isn't true is worse than not claiming it.
-- [ ] `connector: mcp` tools have a real `server/mcp.json` - **error** if missing. A TOOL.md is a declaration, not a server; without this the tool cannot be launched at all.
+- [ ] `connector: mcp` tools have a real `server/mcp.json` (a generated file) - **error** if missing. A TOOL.md is a declaration, not a server; without this the tool cannot be launched at all.
 - [ ] Any tool with `authority.never` rules has an enforcement anchor, regardless of `connector` - **error** if missing. This is not mcp-specific: every connector type assumes real code exists somewhere that can actually stop the forbidden action, not just a TOOL.md saying it's forbidden. Accepted anchors:
   - `connector: mcp` - a `server/proxy/` that intercepts every call and applies each rule before forwarding to the real backend.
   - `connector: api` / `connector: local` - a non-empty `scripts/` folder holding the wrapper/enforcement code, **or** a `provenance.vendored` path that resolves to the real backing implementation (e.g. a pointer into a sibling API repo's endpoint/service files that actually enforce the rule).
   An unenforced `never` is worse than no `never` at all: it reads as a guardrail that isn't actually there. This is the check that catches a TOOL.md that was only ever half-built - declared with real authority rules but never wired to real code, in any language or transport.
   - If no anchor exists yet and that's a deliberate, owned decision rather than an oversight, it can be acknowledged instead of left as an error: add `provenance["enforcement-gap"]: { reason, owner, revisit }` to the TOOL.md. `reason` is required - an empty or missing one does not count as acknowledged. `reason` must state the actual constraint causing the gap - a dependency not yet built, a scoping decision, a resourcing note - not a placeholder or a restatement of the `never` rule itself. `reason: "TBD"`, `reason: "not enforced yet"`, or `reason: "no proxy exists"` (restating the gap, not explaining it) do not count as acknowledged and should be treated as if the field were empty. A real example: `reason: "proxy enforcement ships with the Q3 rate-limiter rewrite; until then this is a documentation-only guardrail"`. This downgrades the finding to **gap** (decide), and re-escalates it to **warning** once `revisit` has passed, so an acknowledgment can't be made once and forgotten forever. Using this to suppress a finding without a real reason, owner, and revisit date is the same anti-pattern as the unenforced `never` itself.
-- [ ] No credential **values** in any node file, manifest, or `mcp.json` (variable *names* are fine) - **error**.
+- [ ] No credential **values** in any node file or `mcp.json` (variable *names* are fine) - **error**.
 - [ ] When the connector/capability split is used: skills require capability files, not the connector directly - **warning**.
 - [ ] Every tool named in a skill's `allowed-tools`/`requires` is actually invoked
   by name in at least one `## Workflow` step - **warning** if a listed tool is
@@ -136,13 +136,11 @@ that sequence does not cover:
   is evidence, not enforcement - note it as a structural fact in the finding, not
   a substitute for a real anchor.
 
-## 5. Lockfile
+## 5. Compiled
 
-- [ ] `agents.lock` exists at the repository root (or wrapper root) - **warning** if absent (valid but unpinned; offer to generate entries).
-- [ ] Every resolved node has an entry; every entry's `requires` matches the files - **error** if divergent (stale lock).
-- [ ] Hash scope is correct: the typed root file + `references/` + `scripts/` + `assets/` + `server/`; excludes `README.md`, `memory/`, `decisions/` and the manifest - **error** if a hash claims to cover excluded paths.
-- [ ] Third-party entries carry `upstream` URL and `vendored` path - **warning**.
-- [ ] Lockfile not hand-edited mid-review: if files changed, regenerate entries rather than patching hashes - hand-patched hashes defeat drift detection entirely - **error**.
+- [ ] Every agent has an `AGENTS.md` - **warning** if absent (run `oaa.mjs compile <agent>`).
+- [ ] Each `AGENTS.md` matches what its chain compiles to now, its `Generated:` line aside (for `models: [tiny]`, `AGENTS.orig.md`) - **warning** if it does not: a node was edited without recompiling.
+- [ ] No generated file is hand-edited: recompile instead - **error** if one is.
 
 ## 6. Reporting Format
 

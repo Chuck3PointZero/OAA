@@ -1,6 +1,6 @@
 ---
 name: compile-company-map
-oaa-version: 0.8.0
+oaa-version: 0.9.0
 job: "Generate COMPANY.md, the plain-English map of every agent, role, skill and authority boundary, from the node graph"
 inputs: ["wrapper root"]
 reads: ["AGENT.md", "ROLE.md", "SKILL.md and TOOL.md frontmatter", "role bodies", "the gap-severity findings of a validate run"]

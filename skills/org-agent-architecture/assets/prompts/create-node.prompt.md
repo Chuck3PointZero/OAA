@@ -1,11 +1,11 @@
 ---
 name: create-node
-oaa-version: 0.8.0
+oaa-version: 0.9.0
 job: "Create one correct OAA node (agent, role, skill or tool) from its template"
 inputs: ["what the user describes", "wrapper root"]
 reads: [".oaa/INSTRUCTIONS.md", ".oaa/templates/", "existing roles", "skills and tools"]
 writes: ["one new node: a typed file or directory under agents/ roles/ skills/ tools/"]
-never: ["write frontmatter from memory", "leave a {{placeholder}}", "declare authority on an agent", "restate a tool's never in a role", "point a requires edge upward", "create a node whose requires target does not exist"]
+never: ["write frontmatter from memory", "leave a {{placeholder}}", "restate a tool's never in a role", "point a requires edge upward", "create a node whose requires target does not exist"]
 ---
 
 # Create a Node
@@ -33,7 +33,7 @@ is created.
 
 5. **Copy the template** from `.oaa/templates/` (`AGENT.template.md`, `ROLE.template.md`,
    `SKILL.template.md` or `TOOL.template.md`). Never write frontmatter
-   from memory. For a directory node, also copy `manifest.json`.
+   from memory.
 
 6. **Fill the frontmatter first, the body second.** The frontmatter is the contract and the body is
    operating prose. `.oaa/INSTRUCTIONS.md`, "Fields by kind", says what each field is, which kinds may
@@ -41,9 +41,9 @@ is created.
    validation failure. Omit an optional field rather than leaving it empty.
    - `type` is `oaa/<Kind>` and matches `kind`.
    - A **tool** has a `connector` (`mcp`, `api` or `local`), not a `type` of that name.
-   - An **agent** declares **no authority**. Set its `executor` (see below).
-   - Place each authority constraint at the one layer that owns it. A role's `never` states what the
-     role must not do; it never restates a tool's `never`.
+   - For an **agent**, set its `executor` (see below).
+   - Every kind may declare any authority field. Place each constraint at the one node that owns it:
+     an agent declares only its own exceptions, and a role never restates a tool's `never`.
 
 7. **Wire `requires`** (an agent's `fills`, a skill's `allowed-tools`) as relative paths to nodes that
    exist.
@@ -53,12 +53,11 @@ is created.
    - the file name is the typed name (`AGENT.md`, `ROLE.md`, `SKILL.md`, `TOOL.md`), or the flat form;
    - `type` matches `kind`, and `name` matches the directory or file name;
    - no field is empty and no `{{` remains;
-   - an agent has no `authority` block;
    - every `requires` path resolves, and none points upward or sideways;
    - every `never` on a tool has something that enforces it at call time (see `references/validation.md`).
 
-9. **Do not add the node to `agents.lock` by hand.** The lock is generated. Run
-   `node .oaa/oaa.mjs compile <agent>` once an agent uses the node, and
+9. **Recompile the agents that use the node.** Run `node .oaa/oaa.mjs compile <agent>` once an
+   agent uses the node, and
    `node .oaa/oaa.mjs validate` to confirm the graph is still valid.
 
 ## Kind decision guide

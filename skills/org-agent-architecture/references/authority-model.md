@@ -6,13 +6,13 @@ Bounded authority is the convention's load-bearing idea. This file is the comple
 
 ```yaml
 authority:
-  owns:       # domains this node is accountable for (role-centric; rare on other kinds)
+  owns:       # domains this node is accountable for
   decides:    # actions taken autonomously, no escalation
   escalates:  # actions a human (or the owning role) must decide
   never:      # actions forbidden regardless of who asks - including humans asking the agent
 ```
 
-Omit any field with no content. Every identifier is a lowercase, hyphenated string naming a domain noun or action; reuse identifiers exactly across files - the conflict checker matches them lexically.
+Every node kind (agent, role, skill, tool) may declare any of the four fields. Omit any field with no content. Every identifier is a lowercase, hyphenated string naming a domain noun or action; reuse identifiers exactly across files - the conflict checker matches them lexically.
 
 ## Composition Rules
 
@@ -28,6 +28,7 @@ Given an active path `AGENT -> ROLE -> SKILL -> ... -> TOOL`:
 ## Placement Discipline
 
 One constraint, one layer. The composition rules propagate it; duplication creates divergent copies.
+The table gives the usual place for each kind of constraint. It does not limit what a node may declare.
 
 | Constraint type | Layer | Field |
 |---|---|---|
@@ -37,7 +38,8 @@ One constraint, one layer. The composition rules propagate it; duplication creat
 | Human-judgment threshold | role | `escalates` |
 | Explicit non-ownership (another role's domain) | role | `never` |
 | Failure handling intrinsic to a procedure | skill | `escalates` |
-| Anything | agent | *(declare nothing)* |
+| A grant or limit for one agent only | agent | any, e.g. a `never` that keeps this agent off a feature its role grants |
+| A grant that goes with a procedure | skill | `decides` |
 
 A tool `never` must reference something the tool itself can observe in the call it
 intercepts - a spend amount, a recipient address, a campaign status. A constraint
@@ -79,11 +81,11 @@ When reviewing, check in this order:
 
 1. Any identifier appearing in two roles' `owns` -> **error** (ownership conflict).
 2. Any `decides` entry that semantically overlaps a `never` anywhere downstream ->
-   **error** (dead grant; the `never` wins, so the grant misleads).
+   **error** (dead grant; the `never` wins, so the grant misleads). A `never` higher in the chain that narrows a lower `decides` is intended narrowing, not a finding.
 3. The exact same constraint, same spelling, stated at two layers -> **warning**
    (drift risk; keep the owning layer's copy). Not to be confused with item 7
    below - this is verbose, not broken.
-4. Authority fields on an agent -> **warning** (almost always belongs on a role).
+4. An agent restating authority its roles already declare -> **warning** (drift risk).
 5. Prose in any body describing permissions absent from every frontmatter field ->
    **gap** (prose does not compose; lift it into the block or strike it).
 6. A tool `never` naming organizational process state no tool call can observe

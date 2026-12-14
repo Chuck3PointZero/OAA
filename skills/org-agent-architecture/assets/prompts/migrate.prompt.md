@@ -1,16 +1,16 @@
 ---
 name: migrate
-oaa-version: 0.8.0
-job: "Bring an OAA company from before 0.7 up to 0.8: node fields, the .oaa/ toolkit, the README router, and a regenerated agents.lock"
+oaa-version: 0.9.0
+job: "Bring an OAA company from before 0.7 up to 0.9: node fields, the .oaa/ toolkit, and the README router"
 inputs: ["wrapper root"]
-reads: ["every node", "CLAUDE.md", "README.md", "agents.lock", "the installed skill's assets/"]
-writes: ["node frontmatter (type, connector)", ".oaa/", "README.md", "CLAUDE.md", "agents.lock", "agents.lock.pre-0.8"]
+reads: ["every node", "CLAUDE.md", "README.md", "the installed skill's assets/"]
+writes: ["node frontmatter (type, connector)", ".oaa/", "README.md", "CLAUDE.md"]
 never: ["delete a file", "overwrite README.md text", "guess at a non-schema field", "rewrite a node's body", "report a change you did not make"]
 ---
 
-# Migrate a Company to 0.8
+# Migrate a Company to 0.9
 
-Run this on a company built with an OAA before 0.8. Report every change you make, and every field
+Run this on a company built with an OAA before 0.9. Report every change you make, and every field
 you find and leave for the user to decide.
 
 ## Before you start
@@ -31,13 +31,14 @@ in place and ask the user to copy the folder first.
 
 2. **Flag, do not fix, fields that are not in the schema.** List each of these with its file and
    value, and leave it for the user: `manages` anywhere, and `auth` on a tool whose `connector` is not
-   `api`. `concept-map` on a tool is valid (the ontology skill sets it): leave it. Also list any `executor` value that is not `llm`, `remote`, `predicate`
+   `api`. `concept-map` on a tool is valid (the ontology skill sets it): leave it. `metadata`, including
+   `metadata.collection`, is valid on every kind: leave it. Also list any `executor` value that is not `llm`, `remote`, `predicate`
    or `human`.
 
 3. **The `.oaa/` toolkit.** Follow `bootstrap.prompt.md` step 3 to find the skill's `assets/` folder,
    then:
    - if `.oaa/` is missing, create it with `INSTRUCTIONS.md`, `oaa.mjs`, `prompts/`, `references/` and
-     `templates/` copied byte for byte, and a `VERSION` file holding `0.8.0`;
+     `templates/` copied byte for byte, and a `VERSION` file holding `0.9.0`;
    - if it exists, compare each file with the skill's copy. List every file that differs, then replace
      it: these files are never edited locally, so a difference is drift.
    - If an `INSTRUCTIONS.md` sits at the wrapper root (the pre-0.8 location), list it as obsolete. Do
@@ -51,16 +52,13 @@ in place and ask the user to copy the folder first.
      sections, add them after the existing text, from `README.template.md`, filled from the facts you
      moved. Never remove or reword what is already there.
 
-5. **Regenerate `agents.lock`.** The lock format and the hash rule changed in 0.8, so every old entry
-   is out of date.
-   - Copy `agents.lock` to `agents.lock.pre-0.8`.
-   - Replace `agents.lock` with `{"lockfileVersion": 1, "nodes": {}}`.
-   - For each agent, run `node .oaa/oaa.mjs compile <agent>`.
+5. **Recompile every agent.** For each agent, run `node .oaa/oaa.mjs compile <agent>`. OAA no longer
+   uses `agents.lock`: if the company has one, list it as obsolete (do not delete it). List any node manifest (`agent.json`,
+   `role.json`, `skill.json`, `tool.json`) as obsolete too.
 
 6. **Old `AGENTS.md` files.** List every agent whose `AGENTS.md` has no `compiled-with` stamp: it
-   was compiled before 0.8. Tell the user to run `compile-agent.prompt.md` for each. Note that the
-   compile prompt treats an agent with a clean lock and an existing `AGENTS.md` as current, so the old
-   file must be moved aside first for the rebuild to happen. Do not do that for the user.
+   was compiled before 0.8. Tell the user to run `compile-agent.prompt.md` for each; `validate` also
+   reports each of them as out of date until it is recompiled.
 
 7. **Validate.** Run `node .oaa/oaa.mjs validate`.
 
@@ -70,7 +68,6 @@ in place and ask the user to copy the folder first.
 ## Never
 
 - Delete anything, or overwrite a file these steps do not name. The files they name are node
-  frontmatter lines, the `.oaa/` files, `CLAUDE.md` and `agents.lock` (copied to `agents.lock.pre-0.8`
-  first). List what is obsolete instead of removing it.
+  frontmatter lines, the `.oaa/` files and `CLAUDE.md`. List what is obsolete instead of removing it.
 - Guess what a non-schema field meant.
 - Say a change was made when it was only listed.

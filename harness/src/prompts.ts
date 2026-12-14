@@ -83,7 +83,7 @@ export const promptDefinitions: OaaPrompt[] = [
   {
     name: "oaa_compile",
     description:
-      "Compile a named agent: walk AGENT.md -> ROLE(s) -> SKILL(s) -> TOOL(s), compose authority algebra, write AGENTS.md, and update agents.lock.",
+      "Compile a named agent: walk AGENT.md -> ROLE(s) -> SKILL(s) -> TOOL(s), compose authority algebra, and write AGENTS.md.",
     arguments: [
       {
         name: "agentName",
@@ -95,7 +95,7 @@ export const promptDefinitions: OaaPrompt[] = [
   {
     name: "oaa_validate",
     description:
-      "Validate the OAA graph for the current workspace. Check node identities, edge resolution, authority conflicts, lockfile integrity.",
+      "Validate the OAA graph for the current workspace. Check node identities, edge resolution, authority conflicts, and whether each AGENTS.md is up to date.",
     arguments: [],
   },
 ];
@@ -143,7 +143,6 @@ Steps to follow:
 1. Create CLAUDE.md at the workspace root with:
    - A brief intro saying OAA convention applies here
    - How to compile agents using compile_agent MCP tool or by following SKILL.md
-   - Reference to agents.lock for integrity checking
 
 2. Create the initial agent node at agents/${agentName}/AGENT.md:
 \`\`\`yaml
@@ -171,9 +170,7 @@ authority:
 ---
 \`\`\`
 
-4. Create agents.lock with empty nodes (will be populated by compile_agent).
-
-5. Ask me what domains this agent should own, what it should decide autonomously, and what it should always escalate. Then fill in the authority section of roles/primary/ROLE.md.`,
+4. Ask me what domains this agent should own, what it should decide autonomously, and what it should always escalate. Then fill in the authority section of roles/primary/ROLE.md.`,
   };
 }
 
@@ -248,16 +245,16 @@ function authorAuthorityPrompt(args: Record<string, string>): {
 
 OAA authority composition algebra:
 - **never** - hard prohibitions. Unions across all layers. Deny wins everywhere.
-- **decides** - autonomous actions. Unions across roles (autonomous if ANY declaring role permits it). An empty \`decides: []\` contributes nothing - it is a pure-watcher declaration, not a prohibition.
+- **decides** - autonomous actions. Unions across every node (autonomous if ANY node on the chain permits it). An empty \`decides: []\` contributes nothing - it is a pure-watcher declaration, not a prohibition.
 - **escalates** - actions requiring human approval. Unions across layers.
-- **owns** - declares domain ownership for this role.
+- **owns** - declares domain ownership.
 - Default for unlisted actions: **escalate**.
 
-Placement discipline:
+Every node kind may declare every field. Usual placement:
 - Hard limits -> **tool** \`never\` (e.g., \`delete-production-data\`, \`transfer-funds\`)
 - Decision rights -> **role** \`decides\`/\`escalates\`
 - Failure handling -> **skill** \`escalates\`
-- Agents declare nothing (authority flows up from roles)
+- One agent's exception -> **agent** (e.g., a \`never\` that keeps this agent off a feature its role grants)
 
 Questions to fill in the authority:
 1. What domain does ${nodeName} own? (-> \`owns\`)
@@ -320,7 +317,6 @@ The compiler will:
 2. Follow \`requires\` edges to resolve ROLE(s) -> SKILL(s) -> TOOL(s)
 3. Compose authority: never=union, decides=union, escalates=union, never>escalates>decides
 4. Write AGENTS.md in the agent directory (runtime instruction file - never hand-edit)
-5. Update agents.lock with SHA-256 hashes for integrity verification
 
 If compile_agent is not available, follow these manual steps:
 1. Read AGENT.md, then each required ROLE.md, then each required SKILL.md, then each required TOOL.md
@@ -345,9 +341,9 @@ The validator checks:
 
 **Node Identity** - every node has kind, name, description in frontmatter; kind matches file type
 **Edges** - all requires entries resolve to real nodes; no upward references (tool -> skill -> role -> agent only)
-**Authority** - no item appears in both decides and never; agents don't declare authority (belongs at role level)
+**Authority** - no item appears in both decides and never; any node may declare any authority field
 **Tool Wiring** - a TOOL.md is a declaration, not an implementation, for every tool type (mcp, api, local): type: "mcp" tools must have a real server/mcp.json or they can't be launched; ANY tool with authority.never rules must show a real enforcement anchor - server/proxy/ for mcp tools, or a non-empty scripts/ dir, or a resolvable provenance.vendored pointer for api/local tools - because a never rule with nothing enforcing it at call time is decorative; a declared provenance.vendored path must actually exist on disk regardless of type. See OAA/skills/org-agent-architecture/references/example-meta-ads.md for the convention this checks against.
-**Lockfile** - agents.lock exists and contains entries for all nodes in compiled chains
+**Compiled** - every agent has an AGENTS.md, and it matches what its chain compiles to now (recompile after any node in the chain changes)
 
 Reports:
 - ERRORS - must fix before the graph is usable

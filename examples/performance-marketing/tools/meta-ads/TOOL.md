@@ -13,7 +13,6 @@ provenance:
     reason: This is an illustrative example. The enforcement proxy and the vendored upstream server are described below but are not built in this repository, and server/mcp.json shows the shape of the transport config only.
     owner: OAA examples
     revisit: 2099-01-01
-  pinned-in: agents.lock
 authority:
   never:
     - daily-budget-over-200-per-campaign    # hard ceiling regardless of role grant; no role can widen
@@ -46,7 +45,7 @@ In this example only `server/mcp.json` exists. A real tool would also have:
 
 - `server/mcp.json` - transport config (stdio; reads `META_ACCESS_TOKEN` from env)
 - `server/proxy/` - enforcement layer; applies every `never` rule before forwarding *(not built here: see the acknowledged enforcement gap above)*
-- `server/vendor/meta-ads-mcp/` - vendored upstream, hash-pinned in `agents.lock` *(not vendored here)*
+- `server/vendor/meta-ads-mcp/` - vendored upstream *(not vendored here)*
 
 ## Concept Map
 

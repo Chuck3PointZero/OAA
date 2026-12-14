@@ -13,7 +13,7 @@ ads-manager (agent)
   └── fills: account-sentinel (role)   owns: meta-ad-account-health; decides: []
 
 All three roles require:
-  └── performance-audit (skill, shared)   ← deduplicated in lockfile
+  └── performance-audit (skill, shared)   ← resolved once
   └── [role-specific skill]
 
 All skills require:
@@ -41,7 +41,7 @@ The original single role mixed three accountabilities whose escalations **differ
 
 ## Speaker Notes
 
-- The shared `performance-audit` skill appears once in the lockfile despite being required by all three roles — this is deduplication by path, not by name.
+- The shared `performance-audit` skill is resolved once despite being required by all three roles — this is deduplication by path, not by name.
 - The `account-sentinel` role has `decides: []` — a pure watcher role. This is intentional: watching the actors' domain is someone's job, and the conflict checker stops the actors from absorbing it.
 - The tool's `never` block is the security primitive — no role or agent can override it.
 - All `never` rules are consolidated on ONE node (the tool). Skills reference the tool directly; no capability split needed.

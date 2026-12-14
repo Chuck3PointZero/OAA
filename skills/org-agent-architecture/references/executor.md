@@ -97,8 +97,7 @@ except that its final compiled form is a script, not a system prompt.
   `predicate-codegen.prompt.md` turns it into `agents/<name>/predicate-<name>.py`.
 - The script reaches only the tools in its chain, raises every escalation through a tool the chain
   grants, and keeps its state in the agent's own `memory/` folder or a granted tool's own store.
-- Recompile the script whenever the chain changes. Like `AGENTS.md`, it is generated and is not
-  pinned in `agents.lock`: the lock pins the source nodes it is compiled from.
+- Recompile the script whenever the chain changes. Like `AGENTS.md`, it is generated.
 - The runner launches it as a script and pays no model cost at run time.
 
 ---

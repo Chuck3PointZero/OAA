@@ -11,7 +11,6 @@ import type { NodeFrontmatter } from "./types.js";
 //   oaa://index.json           - catalog of all nodes in the graph
 //   oaa://node/<name>          - full content of a named node's typed root file
 //   oaa://chain/<agent-name>   - resolved chain for a named agent (JSON)
-//   oaa://lock                 - agents.lock contents
 //   oaa://ontology             - ONTOLOGY.md contents (if present)
 // ---------------------------------------------------------------------------
 
@@ -36,16 +35,6 @@ export function listResources(rootDir: string): OaaResource[] {
       "Catalog of all OAA nodes (agents, roles, skills, tools) in this workspace.",
     mimeType: "application/json",
   });
-
-  // agents.lock
-  if (existsSync(join(rootDir, "agents.lock"))) {
-    resources.push({
-      uri: "oaa://lock",
-      name: "agents.lock",
-      description: "Integrity lockfile for the OAA graph.",
-      mimeType: "application/json",
-    });
-  }
 
   // ONTOLOGY.md
   if (existsSync(join(rootDir, "ONTOLOGY.md"))) {
@@ -113,17 +102,6 @@ export function readResource(
     return {
       mimeType: "application/json",
       text: buildCatalog(rootDir),
-    };
-  }
-
-  if (uri === "oaa://lock") {
-    const lockPath = join(rootDir, "agents.lock");
-    if (!existsSync(lockPath)) {
-      throw new Error("agents.lock not found. Run compile_agent to generate it.");
-    }
-    return {
-      mimeType: "application/json",
-      text: readFileSync(lockPath, "utf-8"),
     };
   }
 

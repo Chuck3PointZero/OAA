@@ -2,6 +2,30 @@
 
 All notable changes to OAA are documented here. Entries before 0.8.0 were written for `@oaa/harness`.
 
+## Unreleased
+
+## 0.9.0 - 2026-12-08
+
+### BREAKING
+
+- **`compile` no longer writes `agents.lock`, and `validate` no longer reads a lock or node manifests.** It checks that each `AGENTS.md` matches its chain (the `Compiled` check). An existing company can delete its `agents.lock` and manifests, and should recompile each agent so that check passes.
+
+### Removed
+
+- **`agents.lock`.** Nothing at run time read it: a runner resolves an agent's tools by walking `AGENT.md` -> `ROLE.md` -> `SKILL.md`. `oaa.mjs compile` no longer writes it, `oaa.mjs validate` no longer checks it, and the `oaa://lock` resource, the lock types and the example lock files are gone. Its one job is now a `Compiled` check: `validate` compiles each agent's chain in memory and reports an `AGENTS.md` that no longer matches it (the `Generated:` line aside; `AGENTS.orig.md` for `models: [tiny]`), or an agent with no `AGENTS.md`. Rule 8, the skill, the prompts, the references, the templates and the introduction slides are updated; `migrate` lists an old lock as obsolete. A company can delete its `agents.lock`.
+- **Node manifests (`agent.json`, `role.json`, `skill.json`, `tool.json`).** Nothing read them: every tool reads the node's frontmatter, which already holds its kind, name and `requires`. `templates/manifest.json`, the `create-node` step that copied it and the validation item that checked it are gone. A company can delete its manifests.
+
+### Added
+
+- **The catalog, in `oaa-collections/contrib`:** 20 roles, 67 skills and 17 tools, each `<KIND>.catalog.md`, with third-party licenses. It holds no code. Six skills keep a `requires` line commented out because their tool is not in the catalog.
+- **A tool's `server/mcp.json` is a generated file.** It is written when the tool's implementation is deployed, or by a code generator, and is never edited by hand.
+- **A generic tool in a collection omits `connector`.** The field says how a tool is reached, so the implementation states it and a deployed company tool carries it.
+- **`metadata` on every node kind**, with `metadata.collection`: one string naming the collection entry and version a node was deployed from. The compiler does not read it on roles, skills or tools.
+
+### Changed
+
+- **Every node kind may declare every authority field.** `owns`, `decides`, `escalates` and `never` are now allowed on agents, roles, skills and tools, and `compile` unions each across the whole chain (`never` still wins). Before, `decides` and `owns` were read from roles only, a tool's `escalates` was ignored, and agent authority was ignored. The agent `decides` warning in the harness validator is removed. A skill or tool that already declared an ignored field now takes effect on the next compile.
+
 ## 0.8.1 - 2026-11-17
 
 ### Changed
