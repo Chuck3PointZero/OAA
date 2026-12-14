@@ -17,6 +17,7 @@ All notable changes to OAA are documented here. Entries before 0.8.0 were writte
 
 ### Added
 
+- **The catalog, in `oaa-collections/contrib`:** 20 roles, 67 skills and 17 tools, each `<KIND>.catalog.md`, with third-party licenses. It holds no code. Six skills keep a `requires` line commented out because their tool is not in the catalog.
 - **A tool's `server/mcp.json` is a generated file.** It is written when the tool's implementation is deployed, or by a code generator, and is never edited by hand.
 - **A generic tool in a collection omits `connector`.** The field says how a tool is reached, so the implementation states it and a deployed company tool carries it.
 - **`metadata` on every node kind**, with `metadata.collection`: one string naming the collection entry and version a node was deployed from. The compiler does not read it on roles, skills or tools.
